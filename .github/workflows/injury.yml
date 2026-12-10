@@ -25,6 +25,8 @@ jobs:
           sparse-checkout: |
             data/games/nba
             data/games/nfl
+            data/games/ncaab
+            data/games/nhl
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
