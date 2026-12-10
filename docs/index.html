@@ -2,90 +2,1382 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bet Slip">
 <title>Injury Board</title>
 <style>
-:root{--bg:#000;--card:#121214;--card2:#1a1a1d;--line:#26262a;--text:#f2f2f4;--muted:#8a8a8e;--gold:#ffd60a;--green:#00c805;--red:#ff5000;--aqua:#40e0d0}
+
+:root{--bg:#000;--card:#121214;--card2:#1a1a1d;--line:#26262a;--text:#f2f2f4;--muted:#8a8a8e;
+  --gold:#ffd60a;--pink:#ffd60a;--aqua:#40e0d0;--green:#00c805;--red:#ff5000}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 body{padding-bottom:40px}
 header{padding:18px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:900px;margin:0 auto}
-.logo{font-size:26px;font-weight:800;letter-spacing:-.5px}.logo span{color:var(--gold);text-shadow:0 0 10px rgba(255,214,10,.55)}
-.meta{color:var(--muted);font-size:12px;text-align:right;line-height:1.6}.meta b{color:var(--text);font-weight:600}
-nav{max-width:900px;margin:0 auto;padding:4px 12px 0;display:flex;gap:6px;overflow-x:auto}
-nav button{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
-nav button.on{color:var(--gold);border-color:rgba(255,214,10,.5);background:rgba(255,214,10,.08)}
+.logo{margin:0;line-height:0}.logo img{display:block;height:60px;width:auto;filter:drop-shadow(0 0 6px rgba(80,220,40,.35))}
+.logo .a{color:var(--gold);text-shadow:0 0 10px rgba(255,214,10,.55)}.logo .b{color:var(--gold);text-shadow:0 0 10px rgba(255,214,10,.55)}
+.meta{color:var(--muted);font-size:12px;text-align:right;line-height:1.6}
+.meta b{color:var(--text);font-weight:600}
 main{padding:6px 12px 0;max-width:900px;margin:0 auto}
 .sec{color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin:22px 4px 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-.card.lock{border-color:rgba(255,214,10,.55)}
-.gh{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin-bottom:8px;gap:8px}
-.gh b{color:var(--text);font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
-.lg{width:22px;height:22px;object-fit:contain}
-.pick{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;font-weight:700}
-.pick .ev{color:var(--green)}.neg{color:var(--red)!important}.pos{color:var(--green)!important}.gold{color:var(--gold)}
-.why{color:var(--muted);font-size:12px;margin-top:6px}
-.pl{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-top:1px solid var(--line)}
-.pl:first-of-type{border-top:0}.pl .st{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--card2);color:var(--gold);margin-left:6px}
-.pl .st.o{color:var(--red)}.pl .st.p{color:var(--green)}
-.row{display:flex;gap:10px;flex-wrap:wrap}.kpi{flex:1;min-width:120px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.kpi .v{font-size:22px;font-weight:800;margin-top:4px}.kpi .l{color:var(--muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
-table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.4px;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
-td{padding:7px 4px;border-bottom:1px solid var(--line)}td.r,th.r{text-align:right}
-.tw{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px;overflow-x:auto;margin-bottom:10px}
-.empty{color:var(--muted);font-size:13px;padding:10px 4px}
-.note{color:var(--muted);font-size:12.5px;line-height:1.55;margin:4px 4px 10px}
-.bar{height:6px;background:var(--card2);border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--gold)}
+.sec:first-child{margin-top:6px}
+details.slot{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+details.slot>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:10px;color:var(--muted)}
+details.slot>summary::-webkit-details-marker{display:none}
+details.slot .t{font-size:16px;font-weight:700}
+details.slot .s{font-size:12px;flex:1}
+details.slot .n{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--card2)}
+details.slot .chev{font-size:18px;transition:transform .15s}
+details.slot[open] .chev{transform:rotate(90deg)}
+details.slot.loaded{border-color:rgba(255,214,10,.5)}
+details.slot.loaded>summary{color:var(--gold)}
+details.slot.loaded>summary .t{text-shadow:0 0 10px rgba(255,214,10,.4)}
+details.slot.loaded .n{background:rgba(255,214,10,.14);color:var(--gold)}
+.body{padding:0 12px 12px}
+.empty{color:var(--muted);font-size:13px;padding:6px 4px 4px}
+.game{border-top:1px solid var(--line);padding:12px 2px 4px}
+.game:first-child{border-top:0;padding-top:2px}
+.gh{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:8px}
+.gh{align-items:center}.gh b{color:var(--text);font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.gh .lg{width:22px;height:22px;object-fit:contain}.gh .at{color:var(--muted);font-weight:500;margin:0 2px}
+.card{border-radius:12px;padding:11px 12px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card.gold{background:rgba(255,214,10,.05);border:1px solid rgba(255,214,10,.28)}
+.card.pink{background:rgba(255,214,10,.06);border:1px solid rgba(255,214,10,.32)}
+.ct{font-size:14px;font-weight:700;line-height:1.35}
+.ct .tm{color:var(--muted);font-weight:600;font-size:12px;margin-left:4px}
+.ct .ty{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.opts{display:flex;gap:7px;flex:0 0 auto}
+.opt{min-width:86px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:7px 8px;text-align:center}
+.opt .l{font-size:12px;color:var(--muted);font-weight:600}
+.opt .p{font-size:15px;font-weight:700;margin-top:1px}
+.opt .w{font-size:10.5px;margin-top:3px;font-weight:600}
+.gold .opt.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(255,214,10,.45);background:rgba(255,214,10,.08)}
+.gold .opt.on .l{color:var(--gold)}
+.pink .opt.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(255,214,10,.45);background:rgba(255,214,10,.08)}
+.pink .opt.on .l{color:var(--gold)}.opt .w{color:var(--aqua)}
+.err{color:var(--red);font-size:12.5px;padding:10px 4px}
+@media (max-width:520px){.card{flex-direction:column;align-items:stretch}.opts{justify-content:stretch}.opt{flex:1}}
+
+nav{display:flex;gap:8px;align-items:center;max-width:900px;margin:10px auto 0;padding:0 12px 6px}
+nav button{flex:1 1 0;min-width:0;white-space:nowrap;text-align:center;background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 6px;font:600 13px inherit;font-family:inherit;cursor:pointer;transition:padding .15s,font-size .15s}
+nav button.on{background:#f2f2f4;color:#000;border-color:#f2f2f4;font-weight:800}
+.hero{background:var(--card);border:1px solid var(--line);transition:border-color .2s;border-radius:14px;padding:14px 14px 10px;margin:4px 0 12px}
+.hero.up{border-color:rgba(0,200,5,.45)}.hero.down{border-color:rgba(255,80,0,.45)}
+.hero .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#hv{font-size:34px;font-weight:700;letter-spacing:-.8px;line-height:1.05;color:var(--text)!important}
+.roi{font-size:15px;font-weight:700}
+.chg{font-size:15px;font-weight:700;margin:6px 0 10px}
+.chg i{font-style:normal;margin-right:6px;font-size:13px}.chg span{color:var(--muted);font-weight:500;margin-left:4px}
+.up{color:var(--green)}.down{color:var(--red)}.flat{color:var(--muted)}
+#c1{margin:0 -4px;touch-action:pan-y}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--muted);font-size:10.5px}
+.rng{display:flex;justify-content:space-between;margin-top:10px;padding:0 2px}
+.rng button{background:none;border:0;color:var(--muted);font:700 14px inherit;font-family:inherit;padding:6px 10px;border-radius:8px;cursor:pointer}
+.rng button.on{color:#000}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .k{color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.kpi .v{font-size:21px;font-weight:700;margin-top:3px}.kpi .s{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.4}
+.kpi.gk .k{color:var(--gold)}.kpi.pk .k{color:var(--gold)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.panel h3{font-size:14px;font-weight:650;margin-bottom:6px}
+.drow{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.spb .spn{color:var(--muted);font-weight:600}.spb .spr{display:grid;grid-template-columns:auto 46px auto 46px auto 42px;align-items:baseline;justify-items:end;column-gap:6px;font-weight:600}.spb .spr .w{color:var(--text)}.spb .spr>b:first-child{min-width:58px;text-align:right}.spb .spr .lb{color:var(--muted);font-size:10.5px;font-weight:600;margin-left:6px}
+.drow:last-child{border-bottom:0}.drow .rec{color:var(--muted);font-size:12px;margin-left:8px}
+details.day{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+details.day>summary{list-style:none;cursor:pointer;padding:13px 14px;display:flex;justify-content:space-between;font-weight:650;font-size:14px}
+details.day>summary::-webkit-details-marker{display:none}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{color:var(--muted);font-weight:600;text-align:right;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+tr:last-child td{border-bottom:0}
+td.bet{font-weight:600;text-align:left}td.bet .tm{color:var(--muted);font-weight:500;margin-left:4px}
+.src{font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px;letter-spacing:.3px}
+.src.p{color:#000;background:var(--gold)}.src.o{color:#000;background:var(--gold)}
+td.edg{color:var(--aqua);font-weight:600}
+.res{font-size:11px;font-weight:700;border-radius:6px;padding:3px 7px}
+.res.win{background:rgba(0,200,5,.15);color:var(--green)}.res.loss{background:rgba(255,80,0,.15);color:var(--red)}
+.res.push,.res.void,.res.pending{background:var(--card2);color:var(--muted)}
+
+.game{border-top:0;padding:0;margin-bottom:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;margin-bottom:4px}
+.row.plain{padding:4px 2px 2px}
+.row.pink{background:rgba(255,214,10,.10);border:0}
+.row.gold{background:rgba(255,214,10,.07);border:0;margin-left:14px}
+.lab{display:inline-flex;align-items:center;gap:5px;min-width:0;font-size:13px;flex-wrap:wrap}
+.lab b{font-weight:700}.lab .at{color:var(--muted);font-size:12px}.lab .mt{color:var(--muted);font-size:11.5px;margin-left:4px}
+.lab .lg{width:18px;height:18px;object-fit:contain}
+.pills{display:inline-flex;gap:5px;margin-left:auto;flex:0 0 auto}
+.pill{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--line);background:var(--card2);border-radius:8px;padding:4px 8px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.pill b{color:var(--text);font-size:12.5px;font-weight:700}
+.pill .w{color:var(--aqua);font-size:11px;font-weight:600;position:relative}
+.pill .w .mol{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 16px);font-style:normal;font-size:4px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;color:var(--aqua);opacity:.8}
+.pill.on.g{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 10px rgba(255,214,10,.4);background:rgba(255,214,10,.08)}.pill.on.g .pl{color:var(--gold);font-weight:600}
+.pill.on.p{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 10px rgba(255,214,10,.4);background:rgba(255,214,10,.08)}.pill.on.p .pl{color:var(--gold);font-weight:600}
+
+@media (max-width:560px){
+  .row{flex-wrap:nowrap;padding:6px 8px;gap:6px}.row.gold{margin-left:8px}
+  .lab{font-size:12px;gap:4px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+  .lab .mt{font-size:10.5px;margin-left:2px}.lab .sp{display:none}.lab .lg{width:16px;height:16px}
+  .lab b{overflow:hidden;text-overflow:ellipsis}
+  .pills{gap:4px}.pill{padding:3px 6px;font-size:10.5px;gap:4px}.pill b{font-size:11.5px}.pill .w{font-size:10px}
+  .pill.off.p{display:none}
+}
+
+.lab2{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lab2 .top{display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;overflow:hidden}
+.lab2 .top b{font-weight:700;overflow:hidden;text-overflow:ellipsis}.lab2 .at{color:var(--muted);font-size:12px}
+.lab2 .lg{width:18px;height:18px;object-fit:contain}
+.lab2 .sub{color:var(--muted);font-size:11px;white-space:nowrap}
+.row{flex-wrap:nowrap}
+@media (max-width:560px){.lab2 .top{font-size:12px;gap:4px}.lab2 .lg{width:16px;height:16px}.lab2 .sub{font-size:10px}.lab2 .sp{display:none}}
+.pill.on.g,.pill.on.p{border:0;box-shadow:none;background:transparent;padding:0}
+.pill.on{font-size:13px;gap:7px}.pill.on b{font-size:14px}.pill.on .w{font-size:12px}
+@media (max-width:560px){.pill.on{font-size:12px;gap:6px}.pill.on b{font-size:13px}.pill.on .w{font-size:11px}}
+tr.bl.p td{background:rgba(255,214,10,.07)}tr.bl.o td{background:rgba(255,214,10,.10)}tr.bl td{border-bottom:2px solid var(--card)}
+
+.sub2{color:var(--muted);font-size:12px;line-height:1.45;margin-bottom:8px}
+.ctv{float:right;text-align:right;line-height:1.2;font-size:18px;font-weight:700}.ctv .ev2{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:3px}
+.legend2{color:var(--muted);font-size:11.5px;margin-top:8px;line-height:1.5}
+.gd{color:var(--gold)}
+.cd{margin-top:1px;font-variant-numeric:tabular-nums;font-size:11px;font-weight:700;color:var(--red);letter-spacing:.5px;text-shadow:0 0 8px rgba(255,80,0,.4)}
+details.slot .n.cdbox{color:var(--aqua);background:rgba(64,224,208,.12);font-variant-numeric:tabular-nums;letter-spacing:.4px;text-shadow:0 0 8px rgba(64,224,208,.35)}
+
+.ctv3{text-align:right;line-height:1.2;font-size:18px;font-weight:700}.ctv3 .ev3{display:block;font-size:11px;font-weight:600;margin-top:2px}
+.sub3{font-size:13px;margin:-2px 0 8px}
+#c3 svg text{fill:var(--muted);font-size:10.5px}
+.lg3{display:flex;gap:14px;justify-content:center;color:var(--muted);font-size:11.5px;margin-top:6px}.lg3 i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+tr.bl.p td.bet{color:var(--gold)}tr.bl.o td.bet{color:var(--gold)}
+.ctv3 .ev3{display:flex;align-items:center;justify-content:flex-end;gap:5px;line-height:1}.ctv3 .ev3>span{line-height:1;display:block}.ctv3 .evl{font-size:8.5px;font-weight:700;letter-spacing:.5px;color:#b8b8bc;padding-top:2px}
+.kpi.bt .rec2{font-size:16px;font-weight:700;color:var(--text);margin-top:6px}
+.kpi.bt .ln{font-size:13.5px;font-weight:700;margin-top:4px;display:flex;gap:6px;align-items:baseline}
+.kpi.bt .ln .lb{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.3px}.kpi.bt .nil{color:var(--muted)}
+.kpi.bt .pd{color:var(--muted);font-size:12px;margin-top:5px}
+#hr .rl{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.4px}
+details.slot.loaded.none{border-color:var(--line)}details.slot.loaded.none>summary{color:var(--muted)}
+details.slot.loaded.none>summary .t{text-shadow:none}details.slot.loaded.none .n{background:var(--card2);color:var(--muted)}
+details.slot.next{border-color:rgba(64,224,208,.5)}details.slot.next>summary{color:var(--aqua)}
+details.slot.next>summary .t{text-shadow:0 0 10px rgba(64,224,208,.45)}
+tr.bl.r-win td{background:rgba(0,200,5,.13)}tr.bl.r-loss td{background:rgba(255,80,0,.13)}
+tr.bl.r-win td.bet{color:var(--green)}tr.bl.r-loss td.bet{color:var(--red)}
+.cal th,.cal td{text-align:right}.cal2{width:100%;table-layout:fixed;font-size:13px}.cal2 th,.cal2 td{white-space:nowrap;padding-left:4px;padding-right:4px}.cal2 th:first-child,.cal2 td:first-child{width:24%}.cal th:first-child,.cal td:first-child{text-align:left}
+.blt{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12px}
+.blt th,.blt td{padding:8px 3px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blt th.l,.blt td.l{text-align:left}
+.blt th:first-child,.blt td:first-child{padding-left:14px}.blt th:last-child,.blt td:last-child{padding-right:14px}
+.blt th:nth-child(1){width:21%}.blt th:nth-child(2){width:27%}.blt th:nth-child(3){width:13%}.blt th:nth-child(4){width:12%}.blt th:nth-child(5){width:12%}.blt th:nth-child(6){width:15%}
+.blt td.bet{white-space:nowrap}.blt tr.bl td{height:34px;vertical-align:middle}.blt .tm2{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-top:1px}
+.blt .tv{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-top:1px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.blt tr.bl td:last-child{position:relative}
+.blt tr.bl td:last-child::before{content:'';position:absolute;top:0;bottom:0;right:0;left:6px;border-radius:5px 0 0 5px;background:rgba(255,214,10,.07)}
+.blt tr.bl.r-win td:last-child::before{background:rgba(0,200,5,.10)}.blt tr.bl.r-loss td:last-child::before{background:rgba(255,80,0,.10)}
+.blt tr.bl td:last-child>span.u{position:relative;font-weight:700}
+.blt tr.bl td:last-child,.blt th:last-child{padding-right:6px}
+.stk{position:absolute;top:12px;right:14px;display:flex;align-items:center;gap:3px;font-weight:800;font-size:16px;line-height:1}
+html{background:#000}
+body{--gl:0,160,25;background:linear-gradient(to bottom,rgba(var(--gl),.36) 0,rgba(var(--gl),.26) 50px,rgba(var(--gl),.14) 100px,rgba(var(--gl),.05) 125px,rgba(0,0,0,0) 142px) no-repeat,#000;background-size:100% 142px,auto}
+body[data-glow=down]{--gl:220,50,0}body[data-glow=gold]{--gl:210,170,0}
+details.day.dup{border-color:var(--green)}details.day.ddn{border-color:var(--red)}details.day.dpend{border-color:var(--gold)}
+
+.dayh{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin:10px 2px 6px}
+.g{border-radius:10px;margin-bottom:4px}
+.g>.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;cursor:pointer}
+.g.sig>.row{background:rgba(255,214,10,.07)}
+.pill .mv{font-size:11px;font-weight:700}
+.pill.sg{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 10px rgba(255,214,10,.35);background:rgba(255,214,10,.08);color:var(--gold)}
+.pill.sg b{color:var(--gold)}.pill.sg .w{color:var(--aqua);font-weight:600}
+.pill.gr{font-weight:700}
+.gx{padding:4px 10px 10px}.gx svg text{fill:var(--muted);font-size:10px}
+.gx .leg{display:flex;gap:14px;color:var(--muted);font-size:11px;margin-top:4px}.gx .leg i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.gx .info{color:var(--muted);font-size:11.5px;line-height:1.5;margin-top:6px}.gx .info b{color:var(--text)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px}
+.chip{background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font:600 12.5px inherit;font-family:inherit;cursor:pointer}
+.chip.on{background:rgba(255,214,10,.12);color:var(--gold);border-color:rgba(255,214,10,.6)}
+.stat{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;border-radius:6px;padding:3px 8px}
+.st-Learning,.st-Quiet{background:var(--card2);color:var(--muted)}.st-Early{background:rgba(96,165,250,.14);color:var(--blue)}
+.st-Low{background:rgba(255,80,0,.14);color:var(--red)}.st-Medium{background:rgba(64,224,208,.13);color:var(--aqua)}
+.st-High{background:rgba(0,200,5,.14);color:var(--green)}.st-Proven{background:rgba(255,214,10,.16);color:var(--gold)}
+.wrow{display:grid;grid-template-columns:120px 1fr 54px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.wrow:last-child{border-bottom:0}.wrow .nm{font-weight:600}.wrow .bar{height:8px;background:var(--card2);border-radius:4px;position:relative}
+.wrow .bar i{position:absolute;top:0;height:8px;border-radius:4px}.wrow .val{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.wrow .ds{grid-column:1 / -1;color:var(--muted);font-size:11.5px;line-height:1.45;margin-top:-2px}
+.how p{color:var(--muted);font-size:12.5px;line-height:1.6;margin-bottom:8px}.how p b{color:var(--text)}
+.dl a{color:var(--aqua);text-decoration:none;font-weight:600;font-size:12.5px}
+  .g>.row{padding:6px 8px;gap:6px}.lab2 .top{font-size:12px;gap:4px}.lab2 .lg{width:16px;height:16px}.lab2 .sub{font-size:10px}
+  .wrow{grid-template-columns:96px 1fr 48px}
+.g>.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;cursor:pointer;margin-bottom:0}
+.mtab{margin:8px 0 12px}
+@media (max-width:560px){.wrow{grid-template-columns:96px 1fr 48px}.pill.hide-m{display:none}}
+.flat{color:var(--muted)}.gd{color:var(--gold)}
+.ctv .ev{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:3px}
+.spr b.w{white-space:nowrap}
+details.day.obx{border-color:var(--aqua)}details.day.obx>summary{align-items:center}
+.obn{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;color:var(--aqua);background:rgba(64,224,208,.12);font-variant-numeric:tabular-nums;letter-spacing:.4px;text-shadow:0 0 8px rgba(64,224,208,.35)}
+.otb{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.otb th{font-size:11px;font-weight:600;color:var(--muted);text-align:right;padding:6px 4px 8px;white-space:nowrap}
+.otb td{padding:9px 4px;background:rgba(255,214,10,.10);border-bottom:2px solid var(--card);text-align:right;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:650}
+.otb th.l,.otb td.l{text-align:left}.otb th:first-child,.otb td:first-child{padding-left:14px}.otb th:last-child,.otb td:last-child{padding-right:12px}
+.otb .otp{display:block;font-size:12.5px;color:var(--text)}.otb .osp{display:block;font-size:10px;color:var(--muted);font-weight:500;margin-top:2px}
+.otb .otm{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#fff;font-weight:600;line-height:1.5;overflow:hidden;text-overflow:ellipsis}
+.otb .otm .lg{width:14px;height:14px;object-fit:contain;flex:none}.otb .otm>span{overflow:hidden;text-overflow:ellipsis}
+.otb td.obt{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:-.1px}
+.otb td.omn{color:var(--aqua);font-size:11px;font-weight:600}
+details.cfx .otb tr td{background:rgba(255,80,0,.13)}details.cfx .otb tr.tkn td{background:rgba(0,200,5,.13)}details.cfx .otb tr:first-child th{background:none}
+details.day.cfx>summary{align-items:center}
+.cfn{font-size:13px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.cdir{font-size:.55em;margin-right:5px;vertical-align:.18em}
+.adr{padding:8px 0;border-top:1px solid var(--line)}.adr:first-of-type{border-top:0}
+.adh{font-size:13.5px;font-weight:700}.adh b{color:var(--gold)}.adw{color:var(--muted);font-weight:500;font-size:12px}
+.adst{display:inline-block;font-size:10px;font-weight:800;border-radius:999px;padding:1px 7px;margin-right:7px;background:var(--card2);color:var(--muted);vertical-align:1px}
+.adst.on{background:rgba(0,200,5,.15);color:var(--green)}
+.ads{color:var(--muted);font-size:12px;line-height:1.45;margin-top:3px}.ads b{color:#fff}
+.adpg{height:4px;border-radius:2px;background:var(--card2);margin-top:6px;overflow:hidden}.adpg i{display:block;height:100%;background:#6ea8fe}
+.adpn{color:var(--muted);font-size:10.5px;margin-top:3px}
+.adlh{color:var(--muted);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-top:8px}.adl{font-size:12px;color:#fff;margin-top:3px}
+.agk{display:flex;justify-content:flex-end;gap:14px;margin-top:4px;font-size:13px;color:#fff}.agk b{font-weight:700;margin-left:3px}
+.cfl{padding:26px 10px 6px}.cfl .row.cfr{background:rgba(255,80,0,.13);border-radius:12px;padding:10px 12px;margin-bottom:8px;gap:10px}
+.cfl .row.cfr.tkn{background:rgba(0,200,5,.13)}.cfl .pill{align-items:center}.pill .w.w3{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;min-width:34px}.pill .w3 .wu{color:var(--green);font-size:9.5px;font-weight:700}.pill .w3 .wd{color:var(--red);font-size:9.5px;font-weight:700}.pill .w3 .wm{font-size:12px}.cfl .pill .w.w3 .mol{bottom:calc(100% + 12px)}.cfl .pill .w .mol{font-size:9px;letter-spacing:.5px;opacity:1;bottom:calc(100% + 22px)}.cfl .pills{margin-left:auto}
+.cfl button.tk{flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);background:transparent;color:#fff;font:700 15px/1 inherit;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.cfl button.tk.on{border-color:var(--green);background:var(--green);color:#000}.cfl button.tk:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+@media (max-width:560px){.cfl{padding:26px 8px 4px}.cfl .row.cfr{padding:9px 10px;gap:8px}}
+details.day.cfx.cfp{border-color:var(--gold)}details.day.cfx.cfa{border-color:var(--green)}details.day.cfx.cfa .cfn{color:var(--green)}
+.otb button.tk{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);background:transparent;color:#fff;font:700 14px/1 inherit;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+.otb button.tk.on{border-color:var(--green);background:var(--green);color:#000}
+.otb button.tk:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+@media(max-width:380px){.otb td{font-size:12px}.otb td.obt{font-size:11.5px}.otb .otm{font-size:10.5px}}
+
+.spt{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.spt col.c1{width:34%}.spt th{font-size:11px;font-weight:600;color:var(--muted);text-align:right;padding:0 0 8px;white-space:nowrap}
+.spt td{font-size:14px;font-weight:700;text-align:right;padding:12px 0;border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spt th.l,.spt td.l{text-align:left}.spt td.l{color:var(--muted);font-weight:600;font-size:13.5px}.spt td.w{color:var(--text)}
+@media(max-width:380px){.spt td{font-size:12.5px}.spt td.l{font-size:12px}}
+
+
+.tt td,.tt th{white-space:nowrap}.tt{table-layout:auto;width:max-content;min-width:100%}.tt th{width:auto!important}.tt th:first-child,.tt td:first-child{padding-left:4px}.tt td,.tt th{padding:8px 6px}.tt .lg{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+
+.bl5 th:nth-child(1){width:22%}.bl5 th:nth-child(2){width:40%}.bl5 th:nth-child(3){width:13%}.bl5 th:nth-child(4){width:12%}.bl5 th:nth-child(5){width:13%}
+.blt td.bet .bt{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.blt.rtt{table-layout:fixed;width:100%;font-size:12px;font-variant-numeric:tabular-nums}.blt.rtt th{width:auto!important}
+.blt.rtt th,.blt.rtt td{padding:8px 2px}.blt.rtt th:first-child,.blt.rtt td:first-child{padding-left:2px}.blt.rtt th:last-child,.blt.rtt td:last-child{padding-right:4px}
+.blt.rtt td.bet{overflow:hidden;text-overflow:ellipsis}.blt.rtt .lg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.mst{font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;border-radius:6px;padding:3px 8px}
+.mst.active{background:rgba(0,200,5,.15);color:var(--green)}.mst.trend{background:rgba(255,214,10,.14);color:var(--gold)}.mst.off{background:var(--card2);color:var(--muted)}.mst.early{background:rgba(110,168,254,.13);color:#6ea8fe}
+details.mdl{margin-bottom:3px;border-radius:10px}details.mdl>summary{height:27px;box-sizing:border-box;padding:0 11px;gap:7px}.mnm{color:var(--text);font-size:12px;font-weight:650;white-space:nowrap}.mstk{display:flex;flex-direction:column;align-items:stretch;gap:1px}.mstk .mst{text-align:center}details.mdl .mst{font-size:7.5px;padding:0 5px;line-height:11px;border-radius:3px;letter-spacing:.4px}details.mdl .t.mnm{font-size:11px;font-weight:650;color:var(--text);line-height:1}details.mdl .chev{font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;height:100%;width:10px}
+.mlk{font-size:9.5px;color:var(--text);opacity:.85;white-space:nowrap;margin-right:2px}.mcf{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+details.mdl[open]{border-color:#3a3a3e}details.mdl .body{padding:0 10px 10px}
+.mpan{background:#0d0d0f;margin-bottom:10px}.mhd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.mtt{font-size:15px;font-weight:700}.msb{color:var(--muted);font-size:12.5px;margin-top:3px}.mbig{font-size:26px;font-weight:800;line-height:1.1}
+.mft{font-size:13px;margin-top:6px;line-height:1.6}
+.agt{width:100%;border-collapse:collapse;font-size:13px}.agt th{color:var(--muted);font-weight:600;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+.agt td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}.agt th.l,.agt td.l{text-align:left}.agt tr:last-child td{border-bottom:0}
+.agt.ag6{font-size:12px;table-layout:fixed;font-variant-numeric:tabular-nums}.agt.ag6 th,.agt.ag6 td{padding:9px 0 9px 4px;white-space:nowrap;overflow:hidden;text-overflow:clip}.agt.ag6 th{font-size:11px;letter-spacing:.02em}.agt.ag6 th.l,.agt.ag6 td.l{padding-left:0;white-space:normal;line-height:1.25}
+.tchip{background:rgba(0,200,5,.15);color:var(--green);font-weight:800;border-radius:999px;padding:3px 9px}
+.tdet>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:650;padding:8px 2px;border-top:1px solid var(--line)}
+.tdet>summary::-webkit-details-marker{display:none}.tdet .chev{color:var(--muted);transition:transform .15s}.tdet[open] .chev{transform:rotate(90deg)}
+.tgh{color:var(--muted);font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin:12px 0 4px}
+.tleg,.trw{display:grid;grid-template-columns:150px 1fr 46px 28px;gap:6px;align-items:center}.trw .tc{color:var(--muted);font-size:10.5px}
+.tleg{color:var(--muted);font-size:10.5px;font-weight:600;padding:2px 6px}
+.trw{font-size:12px;padding:3px 6px;border-radius:6px}.trw .tl{white-space:nowrap;color:var(--text)}.trw .tn{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.trw .tv2{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.trw .tb{position:relative;height:8px;background:var(--card2);border-radius:4px}.trw .tb::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#555}
+.trw .tb i{position:absolute;top:0;height:8px;border-radius:4px}
+.trw.best{background:rgba(255,214,10,.10);box-shadow:inset 0 0 0 1px rgba(255,214,10,.5)}.trw.best .tl{color:var(--gold);font-weight:700}
+.lkb{font-size:8.5px;font-weight:800;letter-spacing:.5px;color:#000;background:var(--gold);border-radius:3px;padding:0 4px;margin-left:4px;vertical-align:1px}
+
+/* Bet Slip: bigger model toggles */
+details.slot.mdl{margin:0 -6px 12px;border-radius:14px}
+details.mdl>summary{height:auto;min-height:64px;padding:12px 12px 12px 14px;gap:7px}
+details.slot.mdl .t.mnm{font-size:15.5px;font-weight:700;letter-spacing:-.1px}details.mdl>summary .s{flex:1 1 0;min-width:0}
+details.mdl .mst{font-size:10px;line-height:16px;padding:0 8px;border-radius:5px;letter-spacing:.6px}
+details.mdl .mlk{font-size:10px;opacity:.85;margin-right:2px;text-align:right;white-space:nowrap;line-height:1.2}
+details.mdl .mcf{font-size:17px}
+details.mdl .chev{font-size:20px}
+details.mdl .body{padding:0 12px 12px}
+.ijt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.ijt.wl{table-layout:fixed}.ijt.wl th{white-space:normal;line-height:1.25;vertical-align:bottom}.ijt.wl td{font-size:12.5px;padding:8px 2px}.ijt.wl td.l{white-space:normal;overflow-wrap:anywhere}.ijt.wl th{padding:0 2px 8px}.ijt th{font-size:11px;font-weight:600;color:var(--muted);text-align:right;padding:0 4px 8px;white-space:nowrap}
+.ijt th.l,.ijt td.l{text-align:left}.ijt td{font-size:13.5px;text-align:right;padding:8px 4px;border-top:1px solid var(--line)}
+.ijg{padding:11px 2px;border-top:1px solid var(--line)}.ijg:first-of-type{border-top:0}.ijg .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.ijg .top b{display:inline-flex;align-items:center;gap:5px}.ijg .lg{width:20px;height:20px}.ijg .sub{color:var(--muted);font-size:12px;margin-top:4px;line-height:1.5}
+.ijp{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0 0 2px}.ijs{font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;border-radius:6px;padding:2px 7px;margin-left:6px;background:rgba(255,214,10,.14);color:var(--gold)}
+.ijs.o{background:rgba(255,80,0,.15);color:var(--red)}.ijs.p{background:rgba(0,200,5,.15);color:var(--green)}.ijk{height:6px;background:var(--card2);border-radius:3px;overflow:hidden;margin:8px 0}.ijk i{display:block;height:100%;background:var(--gold)}
+.ijn{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:8px}
 </style>
 </head>
 <body>
-<header><div class="logo">Injury <span>Board</span></div><div class="meta" id="meta">Loading…</div></header>
-<nav id="nav"></nav>
+<header>
+  <h1 class="logo"><img src="data:image/png;base64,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" alt="logo"></h1>
+  <div class="meta" id="meta">Loading…</div>
+</header>
+<nav id="tabs"><button data-t="slip">Plays</button><button data-t="log">Bet Log</button><button data-t="res">Results</button><button data-t="model">Model</button><button data-t="watch">Watchlist</button></nav>
 <main id="main"></main>
 <script>
-const TABS=["Plays","Bet Log","Results","Model"];let D=null,tab=(()=>{try{const t=localStorage.getItem("ib_tab");return ["Plays","Bet Log","Results","Model"].includes(t)?t:"Plays"}catch(e){return "Plays"}})();
-const $=s=>document.querySelector(s),f1=x=>x==null?"–":(+x).toFixed(1),pct=(x,d=1)=>x==null?"–":(x*100>0?"+":"")+(x*100).toFixed(d)+"%";
-const sg=x=>x==null?"–":(x>0?"+":"")+(+x).toString(),am=x=>x==null?"":(x>0?"+":"")+x;
-const tm=s=>new Date(s).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"});
-const logo=u=>u?`<img class="lg" src="${u}" alt="">`:"";
-const stc=s=>/out|doubt/i.test(s)?"o":(/prob|off report|active/i.test(s)?"p":"");
-function nav(){$("#nav").innerHTML=TABS.map(t=>`<button class="${t==tab?"on":""}" data-t="${t}">${t}</button>`).join("");
-  document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;try{localStorage.setItem("ib_tab",tab)}catch(e){};nav();draw()})}
-function players(list){return list.map(p=>`<div class="pl"><span>${p.name}<span class="st ${stc(p.status)}">${p.status}</span></span><span>${f1(p.value)} pts · ${(p.p*100).toFixed(0)}% out</span></div>`).join("")}
-function betCard(b){const g=D.games.find(x=>x.id==b.gid),now=g?(b.side=="home"?g.cur[0]:-g.cur[0]):null,mv=now==null?null:b.line-now;
-  return`<div class="card lock"><div class="gh"><b>${logo(b.away_logo)}${b.game.split(" @ ")[0]} <span style="color:var(--muted)">@</span> ${logo(b.home_logo)}${b.game.split(" @ ")[1]}</b><span>${tm(b.start)}</span></div>
-  <div class="pick"><span>🔒 ${b.team} ${sg(b.line)} <span style="color:var(--muted);font-weight:500">(${am(b.price)}) · ${b.units}u</span></span><span class="ev">${pct(b.exp)} exp CLV</span></div>
-  <div class="why">Locked ${tm(b.locked_at)}${now==null?"":` · now ${sg(now)}${mv?` <span class="${mv>0?"pos":"neg"}">(${mv>0?"+":""}${mv} pts ${mv>0?"in our favor":"against"})</span>`:" (unchanged)"}`}</div>
-  <div style="margin-top:8px">${b.players.map(p=>`<div class="pl"><span>${p[0]}<span class="st ${stc(p[1])}">${p[1]}</span></span><span>${f1(p[2])} pts · ${(p[3]*100).toFixed(0)}% out</span></div>`).join("")}</div></div>`}
-function plays(){const b=D.bets.filter(x=>x.result=="pending").sort((a,c)=>a.start<c.start?-1:1);
-  return`<div class="sec">Locked plays</div>`+(b.map(betCard).join("")||`<div class="empty">No plays locked right now. Openers are checked every 15 minutes from 8am to midnight ET; the Model tab shows why each of today's games did or didn't qualify.</div>`)}
-function log(){const b=[...D.bets].reverse();if(!b.length)return`<div class="empty">No bets locked yet.</div>`;
-  return`<div class="tw"><table><tr><th>Date</th><th>Bet</th><th>Out?</th><th class="r">Exp</th><th class="r">CLV</th><th class="r">Result</th></tr>${b.map(x=>`<tr><td>${x.date.slice(5)}</td><td><b>${x.team} ${sg(x.line)}</b> <span style="color:var(--muted)">(${am(x.price)}) ${x.game}</span></td>
-  <td style="color:var(--muted);font-size:12px">${x.players.map(p=>p[0]+" "+p[1]).join(", ")}</td><td class="r">${pct(x.exp)}</td><td class="r ${x.clv==null?"":x.clv>=0?"pos":"neg"}">${pct(x.clv,2)}</td>
-  <td class="r ${x.result=="win"?"pos":x.result=="loss"?"neg":""}">${x.result=="pending"?"–":x.result.toUpperCase()+" "+sg(x.profit)+"u"}</td></tr>`).join("")}</table></div>`}
-function results(){const b=D.bets,g=b.filter(x=>x.result!="pending"),c=b.filter(x=>x.clv!=null);
-  const w=g.filter(x=>x.result=="win").length,l=g.filter(x=>x.result=="loss").length,pu=g.filter(x=>x.result=="push").length,u=g.reduce((s,x)=>s+(x.profit||0),0),risk=g.reduce((s,x)=>s+x.units,0);
-  const clv=c.length?c.reduce((s,x)=>s+x.clv,0)/c.length:null,beat=c.length?c.filter(x=>x.clv>0).length/c.length:null;
-  return`<div class="row"><div class="kpi"><div class="l">Record</div><div class="v">${w}-${l}${pu?"-"+pu:""}</div></div><div class="kpi"><div class="l">Units</div><div class="v ${u>=0?"pos":"neg"}">${sg(+u.toFixed(2))}u</div></div>
-  <div class="kpi"><div class="l">ROI</div><div class="v">${risk?pct(u/risk):"–"}</div></div><div class="kpi"><div class="l">Avg CLV</div><div class="v ${clv==null?"":clv>=0?"pos":"neg"}">${pct(clv,2)}</div></div><div class="kpi"><div class="l">Beat close</div><div class="v">${beat==null?"–":(beat*100).toFixed(0)+"%"}</div></div></div>
-  <p class="note" style="margin-top:12px">CLV is the bet's win chance at the last line before tip (no-vig, adjusted 3.3% per point of line move) minus the chance its price implied. It's the number to judge this model on: it pays off when the listed player sits and the line moves our way.</p>`}
-function today(){const g=D.games;if(!g.length)return`<div class="empty">No NBA games with lines in the next 36 hours.</div>`;
-  return g.map(x=>{const L=[...x.listed.away.map(y=>({...y,side:x.away.abbr})),...x.listed.home.map(y=>({...y,side:x.home.abbr}))],ok=x.why=="locked";
-  return`<div class="card ${ok?"lock":""}"><div class="gh"><b>${logo(x.away.logo)}${x.away.abbr} <span style="color:var(--muted)">@</span> ${logo(x.home.logo)}${x.home.abbr}</b><span>${tm(x.start)}</span></div>
-  <div class="why" style="margin-top:0">Open ${x.home.abbr} ${sg(x.open[0])} · now ${sg(x.cur[0])} · healthy ${x.healthy==null?"–":sg(x.healthy)}${x.exp!=null?` · exp CLV <span class="${x.exp>=D.model.rules.min_exp?"pos":""}">${pct(x.exp)}</span>`:""}</div>
-  <div class="why"><span class="${ok?"gold":""}">${ok?"🔒 locked":x.why}</span></div>
-  ${L.length?`<div style="margin-top:6px">${L.map(y=>`<div class="pl"><span><b style="color:var(--muted);font-size:11px">${y.side}</b> ${y.name}<span class="st ${stc(y.status)}">${y.status}</span></span><span>${f1(y.value)} pts · ${(y.p*100).toFixed(0)}% out</span></div>`).join("")}</div>`:""}</div>`}).join("")}
-function model(){const m=D.model,st=Object.entries(m.status);
-  return`<div class="sec">Today's games</div>${today()}<div class="sec">Chance a listed player sits</div><div class="tw"><table><tr><th>Status</th><th class="r">Start</th><th class="r">Recorded</th><th class="r">Sat</th><th class="r">Using</th></tr>${st.map(([k,v])=>`<tr><td style="text-transform:capitalize">${k}</td><td class="r">${(v.prior*100).toFixed(0)}%</td><td class="r">${v.n}</td><td class="r">${v.n?(v.out/v.n*100).toFixed(0)+"%":"–"}</td><td class="r gold">${(v.now*100).toFixed(0)}%</td></tr>`).join("")}</table></div>
-  <p class="note">Each status starts from a typical rate, counted as ${m.prior_w} players, and moves toward what actually happens as players are recorded.</p>
-  <div class="sec">Points per player value (K)</div><div class="card"><div class="pick"><span>K = <span class="gold">${m.K}</span></span><span style="color:var(--muted);font-size:13px;font-weight:500">start ${m.K_prior} · ${m.moves}/${m.K_need} line moves</span></div><div class="bar"><i style="width:${Math.min(100,m.moves/m.K_need*100)}%"></i></div>
-  <p class="why">A player's spread value = K × (minutes ÷ 48) × (Game Score per 36 − ${m.rules.repl}), over his last 10 games. K is re-fit from how far lines move when a listed player is ruled out after the open, once ${m.K_need} moves are recorded.</p></div>
-  <div class="sec">Rules</div><div class="card" style="font-size:13px;line-height:1.7">Opener still on the board (8am–midnight ET) · opener within <b>${m.rules.normal}</b> pts of our healthy line · listed players worth ${m.rules.min_value}+ pts · expected CLV = ${(m.rules.slope*100).toFixed(1)}% × Σ P(out) × value − vig ≥ <b>${pct(m.rules.min_exp,0)}</b> · bet against the team with the listed player(s).<br><span style="color:var(--muted)">${m.boxed} box scores read · ${m.rated} teams rated from this season's closing lines.</span></div>
-  <div class="sec">Most valuable players</div><div class="tw"><table><tr><th>Player</th><th class="r">Min</th><th class="r">GmSc/36</th><th class="r">Value</th></tr>${m.players.map(p=>`<tr><td>${p.name}</td><td class="r">${f1(p.mins)}</td><td class="r">${f1(p.gs36)}</td><td class="r gold">${f1(p.value)}</td></tr>`).join("")}</table></div>`}
-function draw(){if(!D)return;$("#main").innerHTML={"Plays":plays,"Bet Log":log,"Results":results,"Model":model}[tab]()}
-async function load(){try{D=await (await fetch("data.json?"+Date.now())).json();const lk=D.bets.filter(b=>b.date==D.updated.slice(0,10)).length;
-  $("#meta").innerHTML=`<b>NBA</b> · ${lk} locked today<br>Updated ${new Date(D.updated).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`;draw()}catch(e){$("#meta").textContent="No data yet: run the workflow"}}
-nav();load();setInterval(load,120000);
+// Bet Slip: NCAAB spreads & totals. The model runs inside Cukey's 15-minute job and publishes slip.json there.
+const REPO = 'michaelmoshier1-rgb/injury-board';
+const SRC = [`https://raw.githubusercontent.com/${REPO}/main/docs/data.json`, 'https://michaelmoshier1-rgb.github.io/injury-board/data.json'];   // repo copy first: current even when Pages publishing fails
+let D_ = null, D = null;            // D_ = data, D = alias used by the model/lines code
+const DAY_RESET_HOUR = 4;
+const SPORT_KEYS = ['nba'];
+const SPORT_LABEL = {nfl: 'NFL', ncaaf: 'NCAAF', nba: 'NBA', ncaab: 'NCAAB', nhl: 'NHL', epl: 'EPL', atp: 'ATP', wta: 'WTA', atpc: 'Challenger', wtac: 'WTA 125'};
+const OPEN = new Set(), OPENG = new Set();
+let OPENED = false;
+const keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let TAB = (() => { try { const t = localStorage.getItem('ib_tab'); return ['slip', 'log', 'res', 'model', 'watch'].includes(t) ? t : 'slip'; } catch (e) { return 'slip'; } })();
+let MT = (() => { try { return localStorage.getItem('ib_mt') || 'model'; } catch (e) { return 'model'; } })();
+let MS = (() => { try { return localStorage.getItem('ib_ms') || 'ncaab'; } catch (e) { return 'ncaab'; } })();
+let MM = (() => { try { return localStorage.getItem('ib_mm') || 'spread'; } catch (e) { return 'spread'; } })();
+let RNG = 'ALL';   // the Results chart always opens on All time
+const RANGES = [['1D', 'Today'], ['1W', 'Past week'], ['1M', 'Past month'], ['3M', 'Past 3 months'], ['YTD', 'Year to date'], ['ALL', 'All time']];
+
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + n); return ymd(d); };
+const tm = iso => iso ? new Date(iso).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) : '';
+const hm = d => d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+const hr = d => d.getMinutes() ? hm(d) : `${d.getHours() % 12 || 12} ${d.getHours() >= 12 ? 'PM' : 'AM'}`;   // "11 PM", or "6:45 PM" off the hour
+const dayName = s => new Date(s + 'T12:00').toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'});
+const fmtOdds = o => o == null ? '—' : (o > 0 ? '+' + o : '' + o);
+const fmtLine = l => l == null ? '—' : (l === 0 ? 'PK' : (l > 0 ? '+' + l : '' + l));
+const pct = (v, d = 1) => v == null ? '—' : (v * 100).toFixed(d) + '%';
+const spct = (v, d = 2) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v * 100).toFixed(d) + '%';
+const sgn = (x, d = 2) => x == null ? '—' : Math.abs(Number(x)).toFixed(d);   // no +/-: green/red shows the sign
+const sgnP = (x, d = 2) => x == null ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(Number(x)).toFixed(d);
+const cv = (x, d = 2, suf = '') => x == null ? '—' : `<span class="${cls(x)}">${sgn(x, d)}${suf}</span>`;
+const cls = x => x == null || Math.abs(x) < 5e-4 ? '' : x > 0 ? 'up' : 'down';
+const GRADED = r => ['win', 'loss', 'push'].includes(r);
+const rec = s => `${s.w}-${s.l}${s.p ? '-' + s.p : ''}`;
+const lbl = k => SPORT_LABEL[k] || k.toUpperCase();
+const TENNIS = new Set(['atpc', 'wtac']);
+const mkLbl = k => { const [sp, mk] = String(k).split('|'); if (mk && TENNIS.has(sp)) return lbl(sp);
+  return mk ? `${lbl(sp)} ${mk === 'spread' ? 'Spreads' : mk === 'total' ? 'Totals' : 'ML'}` : k === 'spread' ? 'Spreads' : k === 'total' ? 'Totals' : lbl(k); };
+const GROUPS = ['nba|spread'];
+const betKind = b => TENNIS.has(b.sport) ? lbl(b.sport) : `${lbl(b.sport)} ${b.mkt === 'spread' ? 'Spread' : b.mkt === 'total' ? 'Total' : 'ML'}`;
+const gk = b => b.sport + '|' + b.mkt;
+const logo = u => u ? `<img class="lg" src="${u}" alt="" loading="lazy" onerror="this.remove()">` : '';
+const betDay = now => now.getHours() < DAY_RESET_HOUR ? addDays(ymd(now), -1) : ymd(now);
+const smoothLine = (pts, x, y) => smoothTV(pts.map(p => [p.ms, p.avg * 100]), x, y);
+
+async function getJ() {
+  for (const u of SRC) { try { const r = await fetch(u + '?t=' + Date.now(), {cache: 'no-store'}); if (r.ok) return await r.json(); } catch (e) {} }
+  return null;
+}
+
+// ---- bets (Bet Log / Results / Plays all read these) ----
+function betText(b) {
+  return b.mkt === 'spread' ? `${b.side === 'home' ? b.home : b.away} ${fmtLine(b.side === 'home' ? b.line : -b.line)}`
+    : b.mkt === 'ml' ? `${b.side === 'home' ? b.home : b.away} ${fmtOdds(b.price)}` : `${b.away}/${b.home} ${b.side === 'over' ? 'O' : 'U'} ${b.line}`;
+}
+function combined() {
+  return ((D_ && D_.bets) || []).map(b => ({...b, src: 'o', start_et: b.start, text: betText(b),
+    tag: lbl(b.sport), tv: b.tv ? [b.tv] : [], live: {clv: b.live_clv}}));
+}
+
+// ---- lock times: every bet locks at its sport's lock time before tip (15-min grid) ----
+const slotKey = iso => iso.slice(0, 16);
+const slotTime = k => new Date(k + ':00' + (k.length === 16 ? '' : ''));
+function inDay(t, D) { const a = new Date(D + `T${pad(DAY_RESET_HOUR)}:00`), b = new Date(addDays(D, 1) + `T${pad(DAY_RESET_HOUR)}:00`); return t >= a && t < b; }
+function daySlots(D) {
+  const m = new Map();
+  const add = (k, sp) => { if (!m.has(k)) m.set(k, new Set()); m.get(k).add(mkLbl(sp)); };
+  ((D_ && D_.bets) || []).forEach(b => add(slotKey(b.slot), gk(b)));
+  ((D_ && D_.planned) || []).forEach(p => Object.keys(p.mkts || {}).forEach(mk => add(slotKey(p.slot), mk)));
+  return [...m.entries()].map(([k, w]) => ({key: k, who: [...w]})).filter(s => inDay(new Date(s.key), D)).sort((a, b) => a.key.localeCompare(b.key));
+}
+function nextBetDate(now) {
+  const p = nextPlan(now);
+  return p ? new Date(slotKey(p.slot)) : null;
+}
+function nextBetTime(now) {
+  const t = nextBetDate(now);
+  if (!t) return (D_ && D_.waiting && D_.waiting.n) ? 'when lines post' : '—';
+  const same = ymd(t) === ymd(now), tom = ymd(t) === addDays(ymd(now), 1);
+  return `${hm(t)} ${same ? 'today' : tom ? 'tomorrow' : dayName(ymd(t))}`;
+}
+const plannedAt = k => ((D_ && D_.planned) || []).find(p => slotKey(p.slot) === k);
+function plannedGames(k) { const p = plannedAt(k); return p ? p.games : 0; }
+// the single next lock: a proven market's next lock first (by clock time); only if none, a learning one's
+function upcoming(now) { return ((D_ && D_.planned) || []).filter(p => new Date(slotKey(p.slot)) > now).sort((a, b) => a.slot.localeCompare(b.slot)); }
+function nextPlan(now) {
+  const up = upcoming(now);
+  return up.find(p => p.live) || up[0] || null;
+}
+function nextSlot(now) {
+  const p = nextPlan(now);
+  return p ? {key: slotKey(p.slot), who: GROUPS.filter(k => (p.mkts || {})[k]).map(mkLbl)} : null;
+}
+
+// aqua = the worst price you could still take and keep at least +0.5% expected CLV after vig (Cukey's lock bar)
+const beOf = o => o == null ? null : o < 0 ? -o / (-o + 100) : 100 / (o + 100);
+const amOf = q => q <= 0 || q >= 1 ? null : q >= 0.5 ? Math.round(-100 * q / (1 - q)) : Math.round(100 * (1 - q) / q);
+function worstPrice(b) {
+  const be = beOf(b.price);
+  if (be == null || b.edge == null) return null;
+  return amOf(be + b.edge - (b.min_clv ?? 0.005));   // Cukey models: +0.5% expected CLV; NCAAB: break-even vs the close
+}
+// min odds one point either side of the locked number: our side's no-vig chance at that number, shifted from the
+// locked line (NCAAB: bell curve on the points; NHL totals: goal counts), keeping the same expected-CLV bar
+const SDS = {nba: {spread: 12.5}, ncaab: {spread: 10.5, total: 15.0}, nhl: {spread: 2.3, total: 2.2}}, DISC = new Set(['nhl', 'epl']);
+function ncdf(x) { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; }
+function nppf(p) { let lo = -8, hi = 8; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (ncdf(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; }
+function poisOver(lam, L) { const k = Math.floor(L); let cdf = 0, pk = Math.exp(-lam), pmf = 0;
+  for (let i = 0; i <= k; i++) { if (i > 0) pk *= lam / i; cdf += pk; if (i === L) pmf = pk; } return pmf < 1 ? (1 - cdf) / (1 - pmf) : 0.5; }
+function poisLam(L, q) { let lo = 0.05, hi = 20; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (poisOver(m, L) < q) lo = m; else hi = m; } return (lo + hi) / 2; }
+function altWorst(b, d) {   // min odds if the number were d points higher than the one we locked (as shown on the bet)
+  const c = b.cur || [], be0 = beOf(b.price);
+  if (b.mkt === 'ml' || c[0] == null || c[1] == null || c[2] == null || be0 == null || b.edge == null) return null;
+  const pa = beOf(c[1]), pb = beOf(c[2]), qa = pa / (pa + pb), q0 = (b.side === 'home' || b.side === 'over') ? qa : 1 - qa;
+  const sd = (SDS[b.sport] || {})[b.mkt]; let q1;
+  if (b.mkt === 'total' && DISC.has(b.sport)) { const lam = poisLam(c[0], qa), qo = poisOver(lam, c[0] + d); q1 = b.side === 'over' ? qo : 1 - qo; }
+  else if (!sd) return null;
+  else if (b.mkt === 'total') q1 = ncdf(nppf(q0) + (b.side === 'over' ? -d : d) / sd);
+  else q1 = ncdf(nppf(q0) + d / sd);      // spreads: a number 1 higher (-3.5 -> -2.5, +3.5 -> +4.5) is easier for either side
+  return amOf(be0 + b.edge - (b.min_clv ?? 0.005) + (q1 - q0));
+}
+function betPills(b, first) {
+  const w = worstPrice(b), lab = b.mkt === 'ml' ? (b.side === 'home' ? b.home : b.away) : b.mkt === 'total' ? `${b.side === 'over' ? 'O' : 'U'} ${b.line}` : betText(b);
+  const up = altWorst(b, 1), dn = altWorst(b, -1), alt = up != null || dn != null;
+  return `<span class="pill on p"><span class="pl">${lab}</span><b>${fmtOdds(b.price)}</b>${w != null ? `<span class="w${alt ? ' w3' : ''}">${first ? '<i class="mol">Min odds</i>' : ''}${alt ? `<span class="wu">${up == null ? '—' : fmtOdds(up)}</span>` : ''}<span class="wm">${fmtOdds(w)}</span>${alt ? `<span class="wd">${dn == null ? '—' : fmtOdds(dn)}</span>` : ''}</span>` : ''}</span>`;
+}
+function slotBody(items) {   // one line per bet; a game with two bets shows its matchup on both
+  const MO = {spread: 0, ml: 1, total: 2};
+  return items.slice().sort((a, b) => a.start.localeCompare(b.start) || a.gid.localeCompare(b.gid) || MO[a.mkt] - MO[b.mkt]).map((f, i) => {
+    const mu = `${logo(f.away_logo)}<b>${f.away}</b><span class="at">@</span>${logo(f.home_logo)}<b>${f.home}</b>`;
+    const meta = `<span class="sub"><span class="sp">${betKind(f)} · </span>${dayName(ymd(new Date(f.start)))} · ${tm(f.start)}${f.fair != null ? ` · fair ${f.mkt === 'spread' ? fmtLine(f.side === 'home' ? f.fair : -f.fair) : f.fair}` : ''}</span>`;
+    return `<div class="game"><div class="row pink"><span class="lab2"><span class="top">${mu}</span>${meta}</span><span class="pills">${betPills(f, i === 0)}</span></div></div>`;
+  }).join('');
+}
+function slotHTML(s, items, now) {
+  const t = slotTime(s.key), loaded = now >= t, id = s.key, nb = nextBetDate(now), isNext = nb && +nb === +t;
+  const Dd = betDay(now), td = betDay(t), when = td === Dd ? 'today' : td === addDays(Dd, -1) ? 'yesterday' : td === addDays(Dd, 1) ? 'tomorrow' : dayName(td);
+  const n = items.length, pg = plannedGames(s.key);
+  return `<details class="slot ${loaded ? (n ? 'loaded' : 'loaded none') : isNext ? 'next' : ''}" data-id="${id}" ${OPEN.has(id) ? 'open' : ''}>
+    <summary><span class="t">${hr(t)}</span><span class="s">${when} · ${s.who.join(' · ')}</span>
+      ${!loaded && isNext ? '<span class="n cdbox cdt"></span>' : `<span class="n">${loaded ? n + ' bet' + (n === 1 ? '' : 's') : 'waiting'}</span>`}<span class="chev">›</span></summary>
+    <div class="body">${loaded ? (n ? slotBody(items) : '<div class="empty">No bets at this time: no game was far enough from our number.</div>')
+      : slotWait(s.key, t, pg)}</div></details>`;
+}
+
+function slotWait(k, t, pg) { return ''; }   // upcoming windows show just the time, markets and countdown
+// ---- Plays: one open menu of every bet locked and not yet graded (bets lock any 15-min scan the edge is there) ----
+const QUIET = [0, 8];   // ET hours nothing locks: midnight to 8am
+function scanText(now) {
+  const h = now.getHours();
+  return h >= QUIET[0] && h < QUIET[1] ? 'resume 8:00 AM' : 'every 15 min';
+}
+function openBetBet(b) {   // the bet in gold with its price in parentheses
+  const t = b.mkt === 'ml' ? (b.side === 'home' ? b.home : b.away)
+    : b.mkt === 'spread' ? `${b.side === 'home' ? b.home : b.away} ${fmtLine(b.side === 'home' ? b.line : -b.line)}`
+    : `${b.side === 'over' ? 'O' : 'U'} ${b.line}`;
+  return `${t} (${fmtOdds(b.price)})`;
+}
+// "Taken" checkmarks on the Confirmed list: kept in this browser (per device)
+let TAKEN = (() => { try { return JSON.parse(localStorage.getItem('ib_taken') || '{}'); } catch (e) { return {}; } })();
+let CONF_OPEN = false, OB_OPEN = false;   // both start closed; remember open/closed while the page is up
+function saveTaken() { try { localStorage.setItem('ib_taken', JSON.stringify(TAKEN)); } catch (e) {} }
+function pendingBets() { return combined().filter(b => b.result === 'pending'); }
+function betCells(b, now) {   // Tip / Matchup / Bet / Min, shared by Open bets and Confirmed
+  const team = (lg, nm) => `<span class="otm">${logo(lg)}<span>${nm}</span></span>`, w = worstPrice(b);
+  const today = new Date(b.start).toDateString() === now.toDateString();
+  return `<td class="l"><span class="otp">${tm(b.start_et)}</span><span class="osp">${lbl(b.sport)}${today ? '' : ' · ' + new Date(b.start).toLocaleDateString([], {weekday: 'short'})}</span></td>
+      <td class="l omu">${team(b.away_logo, b.away)}${team(b.home_logo, b.home)}</td>
+      <td class="l obt">${openBetBet(b)}</td>
+      <td class="omn">${w == null ? '—' : fmtOdds(w)}</td>`;
+}
+const COLS = '<colgroup><col style="width:21%"><col style="width:18%"><col style="width:32%"><col style="width:13%"><col style="width:16%"></colgroup>';
+function openBetsHTML(now) {
+  const bs = pendingBets().sort((a, b) => (a.start || '').localeCompare(b.start || '') || (a.locked_at || '').localeCompare(b.locked_at || ''));
+  const rows = bs.map(b => {
+    const c = b.clv != null ? b.clv : (b.live && b.live.clv != null ? b.live.clv : null);
+    return `<tr>${betCells(b, now)}<td class="${c == null ? '' : cls(c)}">${c == null ? '—' : sgn(c * 100, 1) + '%'}</td></tr>`;
+  }).join('');
+  return `<details class="day obx" ${OB_OPEN ? 'open' : ''} data-id="openbets"><summary><span>Open bets</span><span class="obn">${bs.length} Bet${bs.length === 1 ? '' : 's'}</span></summary>
+    ${bs.length ? `<table class="otb">${COLS}
+      <tr><th class="l">Tip</th><th class="l">Matchup</th><th class="l">Bet</th><th>Min</th><th>CLV</th></tr>${rows}</table>`
+      : `<div class="empty" style="padding:14px 16px">No open bets. Every 15 minutes (8 AM to midnight) each NBA opener is checked against the injury report; a bet locks the moment one qualifies. The Model tab shows why each game did or didn&#39;t.</div>`}
+  </details>`;
+}
+function confirmedHTML(now) {   // every open bet as a card (matchup, time, bet, price, min odds) with a Taken check; newest lock first
+  const bs = pendingBets().sort((a, b) => (b.locked_at || '').localeCompare(a.locked_at || '') || (a.start || '').localeCompare(b.start || ''));
+  const nt = bs.filter(b => TAKEN[b.key]).length;
+  const cards = bs.map((b, i) => { const t = !!TAKEN[b.key];
+    const mu = `${logo(b.away_logo)}<b>${b.away}</b><span class="at">@</span>${logo(b.home_logo)}<b>${b.home}</b>`;
+    const d = new Date(b.start), when = `${d.toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'})} · ${tm(b.start)}`;
+    return `<div class="row cfr${t ? ' tkn' : ''}"><span class="lab2"><span class="top">${mu}</span><span class="sub"><span class="sp">${lbl(b.sport)} · </span>${when}${b.units && b.units !== 1 ? ` · <b class="gd">${b.units}u</b>` : ''}</span></span>
+      <span class="pills">${betPills(b, i === 0)}</span><button class="tk${t ? ' on' : ''}" data-k="${b.key}" aria-label="${t ? 'Taken' : 'Mark as taken'}">${t ? '✓' : ''}</button></div>`; }).join('');
+  const st = !bs.length ? '' : nt === bs.length ? ' cfa' : ' cfp';   // gold until every bet is checked off, then green
+  return `<details class="day cfx${st}" ${CONF_OPEN ? 'open' : ''} data-id="confirmed"><summary><span>Open bets</span><span class="cfn">${nt}/${bs.length}</span></summary>
+    ${bs.length ? `<div class="cfl">${cards}</div>`
+      : `<div class="empty" style="padding:14px 16px">No open bets. Every 15 minutes (8 AM to midnight) each NBA opener is checked against the injury report; a bet locks the moment one qualifies. The Model tab shows why each game did or didn&#39;t.</div>`}
+  </details>`;
+}
+function render() {
+  if (!D_) return;
+  const now = new Date(), Dd = betDay(now);
+  { const ts = summ(combined().filter(b => b.date === Dd)), tg = ts.w + ts.l + ts.p;   // page glow follows today's units
+    document.body.dataset.glow = !tg ? 'gold' : ts.u > 0.0001 ? 'up' : ts.u < -0.0001 ? 'down' : 'gold'; }
+  { const t = summ(combined().filter(b => b.date === Dd)), col = t.u > 0.0001 ? 'var(--green)' : t.u < -0.0001 ? 'var(--red)' : 'var(--gold)';
+    document.getElementById('meta').innerHTML = `Updated <b>${tm(D_.updated)}</b><br>Today's PnL <b>${rec(t)}</b> <b style="color:${col}">${sgnP(t.u)}u</b>`; }
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === TAB));
+  const m = document.getElementById('main');
+  if (TAB === 'res') return renderResults(m, Dd);
+  if (TAB === 'log') return renderLog(m, Dd);
+  if (TAB === 'model') return renderInjury(m);
+  if (TAB === 'watch') return renderWatch(m);
+  m.innerHTML = `<div style="height:8px"></div>` + confirmedHTML(now) + clvTodayPanel();
+  fitBets(m);
+  const ob = m.querySelector('details.obx');
+  if (ob) ob.addEventListener('toggle', () => { OB_OPEN = ob.open; });
+  const cf = m.querySelector('details.cfx');
+  if (cf) cf.addEventListener('toggle', () => { CONF_OPEN = cf.open; });
+  m.querySelectorAll('button.tk').forEach(btn => btn.addEventListener('click', e => {
+    e.preventDefault();
+    const k = btn.dataset.k;
+    if (TAKEN[k]) delete TAKEN[k]; else TAKEN[k] = Date.now();
+    saveTaken(); render();
+  }));
+  drawClvTodayCombined(ymd(now));
+}
+
+function tickCountdown() {
+  const els = document.querySelectorAll('.cdt');
+  if (!els.length) return;
+  const now = new Date(), t = nextBetDate(now);
+  if (!t) { els.forEach(e => e.textContent = ''); return; }
+  const sec = Math.max(0, Math.floor((t - now) / 1000));
+  const h = Math.floor(sec / 3600), mi = Math.floor(sec % 3600 / 60), s2 = sec % 60;   // hours keep counting past 24 (e.g. 100:05:09)
+  const txt = `${pad(h)}:${pad(mi)}:${pad(s2)}`;
+  els.forEach(e => e.textContent = txt);
+  if (t - now < 1000) setTimeout(() => { render(); setTimeout(load, 90 * 1000); }, 1200);
+}
+setInterval(tickCountdown, 1000);
+
+function combinedClvToday(Dd) {
+  const c = (D_ && D_.clv_today) || {};
+  if (c.date !== Dd) return [];
+  return (c.points || []).map(p => ({ms: new Date(p.t).getTime(), avg: p.avg, xp: p.xp, n: p.n, final: p.final})).sort((a, b) => a.ms - b.ms);
+}
+
+// ---- Model tab: one toggle per sport x line type, sorted by confidence ----
+const MKN = {spread: 'Spreads', total: 'Totals', ml: 'Moneylines'};
+const OPENM = new Set();
+const cpLong = k => k === 'open' ? 'Opening line' : String(k)[0] === 'o' ? String(k).slice(1) + 'h after open' : k + 'h before';
+const cpShort = k => k === 'open' ? 'open' : String(k)[0] === 'o' ? 'open+' + String(k).slice(1) + 'h' : k + 'h';
+// the model's current lock time in plain words: "Sun 4:15 PM", "9:15 PM night before", "6h before start"
+const lockTxt = (sp, cp) => {
+  const o = (D.opens || {})[sp] || {}, cl = String(o.clock || '');
+  const fmt = (h, m) => { const ap = h >= 12 ? 'PM' : 'AM', hh = h % 12 || 12; return `${hh}:${String(m).padStart(2, '0')} ${ap}`; };
+  const at = add => {
+    if (!cl.includes(':')) return null;
+    let [h, m] = cl.split(':').map(Number), day = o.day;
+    h += add;
+    let roll = Math.floor(h / 24); h = ((h % 24) + 24) % 24;
+    const t = fmt(h, m);
+    if (o.mode === 'weekday') return `${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][((day + roll) % 7 + 7) % 7]} ${t}`;
+    const d = day - roll;
+    return d <= 0 ? `${t} day of` : d === 1 ? `${t} night before` : `${t}, ${d} days before`;
+  };
+  if (cp == null) cp = 6;
+  if (cp === 'open') return at(0) || 'at open';
+  if (String(cp)[0] === 'o') return at(Number(String(cp).slice(1))) || `${String(cp).slice(1)}h after open`;
+  return `${cp}h before start`;
+};
+const confCol = p => p == null ? 'var(--muted)' : p >= .6 ? 'var(--green)' : p >= .5 ? 'var(--muted)' : 'var(--red)';
+function modelState(sp, md) {
+  if (md.live || md.live_cukey) return ['active', 'Live'];
+  const E = md.eval || {}, held = (D.hold || {})[sp];
+  if (!held && ['Medium', 'High', 'Proven'].includes(md.status)) return ['active', 'Active'];
+  if ((E.clv || 0) > 0 && (E.p || 0) >= .6) return ['trend', 'Trending'];
+  if (['Learning', 'Quiet', 'Early'].includes(md.status) || E.p == null) return ['early', 'Too early'];   // not enough tested bets to judge yet
+  return ['off', 'Inactive'];
+}
+function renderModel(m) {
+  const rows = [];
+  D.sports.forEach(s => Object.entries(D.models[s.key] || {}).forEach(([mk, md]) => {
+    if (!md || typeof md !== 'object' || !md.status) return;
+    rows.push({sp: s.key, mk, md, E: md.eval || {}, st: modelState(s.key, md)});
+  }));
+  rows.sort((a, b) => ((b.E.p ?? -1) - (a.E.p ?? -1)) || ((b.E.clv_n || 0) - (a.E.clv_n || 0)));
+  m.innerHTML = '<div style="height:8px"></div>' + rows.map(r => {
+    const id = r.sp + '|' + r.mk, p = r.E.p;
+    return `<details class="slot mdl" data-id="${id}" ${OPENM.has(id) ? 'open' : ''}>
+      <summary><span class="t mnm">${mkLbl(r.sp + '|' + r.mk)}</span>
+        <span class="mstk"><span class="mst ${r.st[0]}">${r.st[1]}</span>${r.st[0] === 'trend' ? (['Learning','Quiet','Early'].includes(r.md.status) ? '<span class="mst early">Too early</span>' : '<span class="mst off">Inactive</span>') : ''}</span><span class="s"></span>
+        <span class="mcf" style="color:${confCol(p)}">${p == null ? '—' : Math.round(p * 100) + '%'}</span><span class="chev">›</span></summary>
+      <div class="body"><div class="mbx" id="mb-${r.sp}-${r.mk}"></div></div></details>`;
+  }).join('') + (rows.length ? '' : '<div class="panel"><div class="empty">No models yet.</div></div>');
+  const fill = d => { const [sp, mk] = d.dataset.id.split('|'); const r = rows.find(x => x.sp === sp && x.mk === mk);
+    document.getElementById(`mb-${sp}-${mk}`).innerHTML = confPanel(r) + agreePanel(r) + adaptPanel(r); drawConf(r); };
+  m.querySelectorAll('details.mdl').forEach(d => {
+    if (d.open) fill(d);
+    d.addEventListener('toggle', () => { if (d.open) { OPENM.add(d.dataset.id); fill(d); } else OPENM.delete(d.dataset.id); });
+  });
+}
+function projection(E) {   // next 30 days at the model's tested pace and CLV, 1u bets at -110
+  const n = E.clv_n || 0, dl = (E.daily || []).filter(x => x.n);
+  if (!n || E.clv == null || !dl.length) return null;
+  const last = new Date(dl[dl.length - 1].d + 'T12:00'), since = new Date(last.getTime() - 60 * 864e5);
+  const recent = dl.filter(x => new Date(x.d + 'T12:00') >= since), rn = recent.reduce((a, x) => a + x.n, 0);
+  const span = Math.max(1, (last - new Date(dl[0].d + 'T12:00')) / 864e5 + 1);
+  const rate = rn ? rn / 60 : n / span, dec = 1 + 100 / 110, be = 1 / dec;
+  const ev = (be + E.clv) * dec - 1, n30 = rate * 30, mu = n30 * ev, sd = Math.sqrt(n30) * .95;
+  return {rate, ev, mu, lo: mu - 1.645 * sd, hi: mu + 1.645 * sd};
+}
+function confPanel(r) {
+  const E = r.E, hist = (D.history || []).filter(x => x.sport === r.sp && x.mkt === r.mk && x.p != null).sort((a, b) => a.date.localeCompare(b.date));
+  const p = E.p, prev = hist.length > 1 ? hist[hist.length - 2].p : null, arr = p == null || prev == null || p === prev ? '' : p > prev ? '▲' : '▼';
+  const pj = projection(E);
+  return `<div class="panel mpan"><div class="mhd"><div><div class="mtt">Model confidence</div><div class="msb">${(E.clv_n || 0).toLocaleString()} bets</div></div>
+      <div style="text-align:right"><div class="mbig" style="color:${confCol(p)}">${p == null ? '—' : Math.round(p * 100) + '%'}${arr ? ` <span style="font-size:20px">${arr}</span>` : ''}</div>
+      <div class="msb">CLV <span class="${cls(E.clv)}" style="font-weight:700">${E.clv == null ? '—' : sgn(E.clv * 100, 2) + '%'}</span></div></div></div>
+    
+    <div id="cf-${r.sp}-${r.mk}"></div>
+    ${pj ? `<div class="mft"><span style="color:#6ea8fe">Next 30 days</span> <b class="${cls(pj.mu)}">${sgnP(pj.mu, 1)}u</b><br>Range <b class="up">${sgnP(pj.hi, 0)}u</b> to <b class="down">${sgnP(pj.lo, 0)}u</b></div>`
+      : `<div class="mft" style="color:var(--muted)">Projection starts once the model has graded test bets.</div>`}</div>`;
+}
+function drawConf(r) {
+  const el = document.getElementById(`cf-${r.sp}-${r.mk}`); if (!el) return;
+  const hist = (D.history || []).filter(x => x.sport === r.sp && x.mkt === r.mk && x.p != null).sort((a, b) => a.date.localeCompare(b.date));
+  const W = Math.max(300, el.clientWidth || 600), H = 220, L = 42, R = 46, T = 12, B = 24, today = new Date(); today.setHours(12, 0, 0, 0);
+  const t0 = hist.length ? new Date(hist[0].date + 'T12:00').getTime() : today.getTime() - 864e5, tn = today.getTime(), t1 = tn + 30 * 864e5;
+  const x = t => L + (W - L - R) * (t - t0) / (t1 - t0), y = v => T + (H - T - B) * (1 - v);
+  let g = [0, .25, .5, .75, 1].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v === .5 ? '#8a8a8a' : '#262626'}" ${v === .5 ? 'stroke-dasharray="1.5 6" stroke-linecap="round"' : ''}/><text x="${L - 8}" y="${y(v) + 3.5}" text-anchor="end">${v * 100}%</text>`).join('');
+  g += `<line x1="${L}" x2="${W - R}" y1="${y(.95)}" y2="${y(.95)}" stroke="#ff4f9a" stroke-opacity=".8" stroke-dasharray="5 5"/><text x="${W - R}" y="${y(.95) - 5}" text-anchor="end" style="fill:#ff4f9a">proven 95%</text>`;
+  g += `<line x1="${x(tn)}" x2="${x(tn)}" y1="${T}" y2="${H - B}" stroke="#666" stroke-dasharray="2 4"/>`;
+  const pj = projection(r.E);
+  if (pj) {
+    const U = Math.max(Math.abs(pj.hi), Math.abs(pj.lo), 1) * 1.15, yu = v => y(.5 + v / (2 * U)), N = 30;
+    let top = '', bot = '', mid = '';
+    for (let i = 0; i <= N; i++) { const f = i / N, tt = tn + f * 30 * 864e5, m = pj.mu * f, s = (pj.hi - pj.mu) * Math.sqrt(f);
+      top += `${i ? 'L' : 'M'}${x(tt).toFixed(1)},${yu(m + s).toFixed(1)}`; bot = `L${x(tt).toFixed(1)},${yu(m - s).toFixed(1)}` + bot; mid += `${i ? 'L' : 'M'}${x(tt).toFixed(1)},${yu(m).toFixed(1)}`; }
+    g += `<path d="${top}${bot}Z" fill="#6ea8fe" fill-opacity=".10"/><path d="${mid}" fill="none" stroke="#6ea8fe" stroke-width="2.2" stroke-dasharray="5 4"/>`;
+    const ut = Math.round(U * .8);
+    g += [[ut, `+${ut}u`], [0, '0u'], [-ut, `−${ut}u`]].map(([v, t]) => `<text x="${W - R + 8}" y="${yu(v) + 3.5}" style="fill:#6ea8fe">${t}</text>`).join('');
+  }
+  if (hist.length) {
+    const c = confCol(hist[hist.length - 1].p), pts = hist.map(h => [new Date(h.date + 'T12:00').getTime(), h.p]);
+    if (pts.length === 1) pts.unshift([pts[0][0] - 864e5, pts[0][1]]);
+    g += `<path d="${smoothPath(pts.map(q => [x(q[0]), y(q[1])]))}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"/><circle cx="${x(pts[pts.length - 1][0])}" cy="${y(pts[pts.length - 1][1])}" r="5" fill="${c}"/>`;
+  }
+  const dn = t => new Date(t).toLocaleDateString([], {month: 'short', day: 'numeric'});
+  g += `<text x="${L}" y="${H - 6}">${dn(t0)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${dn(t1)}</text>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}</svg>`;
+}
+function seasonTxt(E) {
+  const ss = E.seasons || {}, k = Object.keys(ss).sort();
+  return k.length ? ' By season: ' + k.map(y => `${String(+y).slice(2)}-${String(+y + 1).slice(2)} <span class="${cls(ss[y].clv)}" style="font-weight:700">${sgnP(ss[y].clv * 100, 1)}%</span> (${ss[y].n})`).join(' · ') : '';
+}
+function agreeScore(A) {   // 0-10: how much to rely on the model vs the market, from every game it's called
+  if (!A || !A.games || A.trust == null || A.p == null) return null;
+  const t = Math.min(1, A.trust / 0.3);                       // trust: 30%+ of our edge closed by the market = full marks
+  const st = Math.min(1, Math.max(0, (A.p - 0.5) / 0.45));   // strength: 50% (a coin flip) = 0, 95% = full marks
+  const n = Math.min(1, Math.sqrt(A.games / 200));           // sample: full weight at 200+ graded games
+  return Math.round(10 * Math.sqrt(t * st) * n * 10) / 10;
+}
+function agreePanel(r) {   // every matchup with a line since tracking began, bet or not: does the opening line move toward our model?
+  const A = r.E.agree || {}, u = A.unit === 'pts' ? ' pts' : '%', nil = '<span style="color:var(--muted)">—</span>';
+  const pc = v => v == null ? nil : `<span class="${v >= .5 ? 'up' : 'down'}">${Math.round(v * 100)}%</span>`;
+  const mv = v => v == null ? nil : `<span class="${cls(v)}">${sgnP(v, A.unit === 'pts' ? 1 : 0)}${A.unit === 'pts' ? '' : '%'}</span>`;
+  const cl = v => v == null ? nil : `<span class="${cls(v)}">${sgn(v * 100, Math.abs(v) >= 0.1 ? 0 : 1)}%</span>`;
+  const tr = v => v == null ? nil : `<span style="color:${v > 0 ? '#6ea8fe' : 'var(--muted)'}">${Math.round(v * 100)}%</span>`;
+  const row = (lab, x) => `<tr><td class="l">${lab}</td><td>${(x.games || 0).toLocaleString()}</td><td>${pc(x.toward)}</td><td>${mv(x.move)}</td><td>${tr(x.trust)}</td><td>${cl(x.clv)}</td></tr>`;
+  const bands = (A.bands || []).map(b => { const z = /bet zone/.test(b.label);   // the band we actually bet: gold
+    return row(`<span style="color:${z ? 'var(--gold)' : 'var(--muted)'}">${b.label.replace(' (bet zone)', ' · bet')}</span>`, b); }).join('');
+  const sp = A.p, sc = agreeScore(A), scol = sc == null ? 'var(--muted)' : sc >= 7 ? 'var(--green)' : sc >= 4 ? 'var(--gold)' : 'var(--red)';
+  return `<div class="panel mpan"><div class="mhd"><div><div class="mtt">Market agreement</div><div class="msb">${(A.games || 0).toLocaleString()} games</div></div>
+      <div style="text-align:right"><div class="mbig" style="color:${scol}">${sc == null ? '—' : sc.toFixed(1)}<span style="font-size:.5em;color:#fff">/10</span></div>
+      <div class="agk"><span>Trust <b style="color:${A.trust > 0 ? '#6ea8fe' : 'var(--muted)'}">${A.trust == null ? '—' : Math.round(A.trust * 100) + '%'}</b></span><span>Strength <b style="color:${confCol(sp)}">${sp == null ? '—' : Math.round(sp * 100) + '%'}</b></span></div></div></div>
+    <table class="agt ag6"><colgroup><col style="width:30%"><col style="width:13%"><col style="width:15%"><col style="width:14%"><col style="width:13%"><col style="width:15%"></colgroup><tr><th class="l">Model</th><th>Games</th><th>Toward</th><th>Move</th><th>Trust</th><th>CLV</th></tr>
+      ${row(mkLbl(r.sp + '|' + r.mk), A)}${bands}</table>
+    </div>`;
+}
+function adaptPanel(r) {   // the model adjusting itself from market agreement, once each change has enough games behind it
+  const A = r.md.adapt; if (!A) return '';
+  const T = A.trust || {}, F = A.features || {}, K = A.stake || {};
+  const st = (on, txt) => `<span class="adst ${on ? 'on' : ''}">${on ? 'Active' : 'Set'}</span>${txt}`;
+  const prog = (n, need, d, nd) => n == null ? '' : `<div class="adpg"><i style="width:${Math.min(100, n / need * 100)}%"></i></div><div class="adpn">${n}/${need} games${nd ? ` · ${d}/${nd} days` : ''}</div>`;
+  const pct = v => v == null ? '—' : Math.round(v * 100) + '%';
+  const rows = [];
+  rows.push(`<div class="adr"><div class="adh">${st(T.active, `Min gap <b>${A.min_gap}</b> pts`)}${T.active ? ` <span class="adw">(rule ${T.rule_gap})</span>` : ''}</div>
+    <div class="ads">${T.active ? `${T.status} (${T.n} games, ${pct(T.live)} measured, moved part way).` : `${T.status || ''}. Market closes <b>${pct(T.live)}</b> of our gap live vs <b>${pct(T.base)}</b> in the test.`}</div>${T.active ? '' : prog(T.n, T.need, T.days, T.need_days)}</div>`);
+  const off = (A.bands || []).filter(b => b.off);
+  rows.push(`<div class="adr"><div class="adh">${st(off.length > 0, `Bet zone cap <b>${A.max_gap}</b> pts`)}</div>
+    <div class="ads">${off.length ? 'Stopped: ' + off.map(b => b.label).join(', ') + ' (lines moved away from us).' : 'Every gap band in the bet zone stays on until one is shown to move away from us (150+ games).'}</div></div>`);
+  const fa = (F.rows || []).filter(x => x.applied);
+  rows.push(`<div class="adr"><div class="adh">${st(F.active, 'Part weights')}</div>
+    <div class="ads">${F.status || ''}${F.n >= F.need ? '. ' + (F.rows || []).filter(x => x.live != null).map(x => `${x.name} ${x.live.toFixed(2)}`).join(' · ') : ''}</div>${F.active ? '' : prog(F.n, F.need)}</div>`);
+  rows.push(`<div class="adr"><div class="adh">${st(K.active, 'Bet size')}</div>
+    <div class="ads">${K.status || ''}${K.active ? '. ' + (K.table || []).map(t => `${t.gap} pts <b>${t.units}u</b>`).join(' · ') : ''}</div>${K.active ? '' : prog(K.n, K.need, K.days, K.need_days)}</div>`);
+  const lg = (A.log || []).slice(-3).reverse().map(x => `<div class="adl">${new Date(x.at).toLocaleDateString([], {month: 'short', day: 'numeric'})}: ${[x.was.min_gap !== x.now.min_gap ? `min gap ${x.was.min_gap}→${x.now.min_gap}` : '', x.was.max_gap !== x.now.max_gap ? `cap ${x.was.max_gap}→${x.now.max_gap}` : '', x.was.sized !== x.now.sized ? `sizing ${x.now.sized ? 'on' : 'off'}` : '', (x.was.mults || []).join() !== (x.now.mults || []).join() ? 'part weights changed' : ''].filter(Boolean).join(', ')}</div>`).join('');
+  return `<div class="panel mpan"><div class="mtt" style="margin-bottom:6px">Adaptive</div>${rows.join('')}${lg ? `<div class="adlh">Changes</div>${lg}` : ''}</div>`;
+}
+// lock-time chart: every 15 minutes from the open and back from tip, rated by the CLV it would have got
+const TOPEN = new Set();
+function timingPanel(r) {
+  const T = r.md.timing || {}, sl = T.slots || [], id = `tm-${r.mk}`, mx = Math.max(.01, ...sl.filter(x => x.clv != null).map(x => Math.abs(x.clv)));
+  const best = T.best, lock = T.lock, mn = (D.slots || {}).min_n || 20, tn = (D.slots || {}).trust_n || 100;
+  const row = x => { const on = x.k === best, lk = x.k === lock, v = x.clv, w = v == null ? 0 : Math.abs(v) / mx * 50;
+    const [la, lb] = x.label.split(' · ');
+    return `<div class="trw${on ? ' best' : ''}${lk ? ' lk' : ''}"><span class="tl">${la.replace('Open + ', '+')}${lb ? ` <span class="tc">${lb}</span>` : ''}${lk ? ' <b class="lkb">LOCK</b>' : ''}</span>
+      <span class="tb"><i style="${v == null ? '' : v >= 0 ? `left:50%;width:${w}%;background:var(--green)` : `left:${50 - w}%;width:${w}%;background:var(--red)`}"></i></span>
+      <span class="tv2 ${v == null ? '' : cls(v)}">${v == null ? '—' : sgn(v * 100, 1) + '%'}</span><span class="tn">${x.n || ''}</span></div>`; };
+  const grp = (t, xs) => `<div class="tgh">${t}</div>` + xs.map(row).join('');
+  const op = sl.filter(x => x.k[0] === 'o'), tp = sl.filter(x => x.k[0] === 't');
+  const bx = sl.find(x => x.k === best);
+  const sum = T.trusted ? `Locking <b class="gd">${T.lock_label}</b> (${T.lock_slot}): proven better than the open over ${bx ? bx.n : 0} bets.`
+    : `Locking <b class="gd">${T.lock_label}</b> (${T.lock_slot}) until another time proves better (${tn}+ bets over ${(D.slots || {}).trust_days || 10}+ days).${bx ? ` Best so far: <b>${bx.label}</b> (${bx.n} bets).` : ''}`;
+  const oe = (D.slip_opens || {})[r.mk];
+  const otxt = oe ? `DraftKings usually has ${oe.source === 'learned' ? '75%+' : 'most'} of a slate's lines up by <b>${oe.text}</b>${oe.source === 'learned' ? ` (from ${oe.n} openings watched)` : ' (typical, until 30 openings are watched)'}. Lock times count from there, never earlier than 15 minutes after it. A game whose line is late locks the moment it posts.` : '';
+  return `<div class="panel mpan"><div class="mtt" style="margin-bottom:4px">Best time to bet</div>
+    <div class="msb" style="margin-bottom:6px">${otxt}</div>
+    <div class="msb" style="margin-bottom:8px">${sum} ${(T.games || 0).toLocaleString()} games replayed so far.</div>
+    <details class="tdet" data-id="${id}" ${TOPEN.has(id) ? 'open' : ''}><summary>Every 15 minutes <span class="chev">›</span></summary>
+      <div class="tleg"><span>When</span><span>CLV if bet then</span><span style="text-align:right">CLV</span><span style="text-align:right">Bets</span></div>
+      ${grp('After the estimated open', op)}${grp('Before tip', tp)}
+      <div class="legend2">Every finished game is replayed at each time: would the model have bet there, and what CLV would that line have got against the close? Rated once a time has ${mn}+ bets; gold = best so far.</div>
+    </details></div>`;
+}
+function cukeyLockPanel(r) {
+  const o = (D.opens || {})[r.sp] || {};
+  return `<div class="panel mpan"><div class="mtt" style="margin-bottom:4px">Best time to bet</div>
+    <div class="msb">Locking <b class="gd">${r.md.lock_label || '—'}</b>: Cukey's measured sweet spot for this market${r.E.sweet === 'open' ? ` (right after ${lbl(r.sp)} lines usually open, ${o.text || 'the night before'})` : ''}. It moves on its own as Cukey's data grows.</div></div>`;
+}
+function hookTiming(r) {
+  document.querySelectorAll('details.tdet').forEach(d => d.addEventListener('toggle', () => d.open ? TOPEN.add(d.dataset.id) : TOPEN.delete(d.dataset.id)));
+}
+const ROPEN = new Set();
+function ratingsBody(k, rows, L) {   // sized to fit an iPhone with no sideways scrolling
+  const tbl = (cols, head, body) => `<table class="blt rtt"><colgroup>${cols.map(w => `<col style="width:${w}%">`).join('')}</colgroup><tr>${head}</tr>${body}</table>`;
+  const rk = v => `<td class="l" style="color:var(--muted)">${v}</td>`;
+  if (TENNIS.has(k)) return rows.length ? tbl([9, 39, 14, 12, 12, 14], '<th class="l">#</th><th class="l">Player</th><th>Pts</th><th>Hard</th><th>Clay</th><th>Elo</th>',
+      rows.map((r, i) => `<tr>${rk(i + 1)}<td class="l bet">${r.name || r.abbr}<span class="tm2">${r.games} matches</span></td>
+        <td class="${cls(r.dom)}" style="font-weight:700">${sgnP(r.dom * 100, 1)}</td><td>${sgnP(r.hard * 100, 1)}</td><td>${sgnP(r.clay * 100, 1)}</td><td class="gd">${r.elo}</td></tr>`).join(''))
+      : '<div class="empty">Fills in once the backfill runs.</div>';
+  if (k === 'nhl') return rows.length ? tbl([9, 27, 15, 13, 13, 12, 11], '<th class="l">#</th><th class="l">Team</th><th>Net</th><th>Off</th><th>Def</th><th>Form</th><th>Elo</th>',
+      rows.slice().sort((a, b) => b.net - a.net).map((r, i) => `<tr>${rk(i + 1)}<td class="l bet">${logo(r.logo)}${r.abbr || r.name}<span class="tm2">${r.games} games</span></td>
+        <td class="${cls(r.net)}" style="font-weight:700">${sgnP(r.net, 2)}</td><td>${sgnP(r.off, 2)}</td><td>${sgnP(r.deff, 2)}</td>
+        <td class="${cls(r.form)}">${sgnP(r.form, 2)}</td><td class="gd">${r.elo}</td></tr>`).join(''))
+      : '<div class="empty">No NHL ratings yet.</div>';
+  return rows.length ? tbl([9, 26, 14, 13, 13, 12, 13], '<th class="l">#</th><th class="l">Team</th><th>EM</th><th>AdjO</th><th>AdjD</th><th>Pace</th><th>SOS</th>',
+      rows.slice(0, 365).map(r => `<tr>${rk(r.rk)}<td class="l bet">${logo(r.logo)}${r.abbr || r.name}<span class="tm2">${r.w}-${r.l}</span></td>
+        <td class="${cls(r.adj_em)}" style="font-weight:700">${sgnP(r.adj_em, 1)}</td><td>${r.adj_o.toFixed(1)}</td><td>${r.adj_d.toFixed(1)}</td><td>${Math.round(r.tempo * 10) / 10}</td>
+        <td class="${cls(r.sos)}">${sgnP(r.sos, 1)}</td></tr>`).join(''))
+      : '<div class="empty">Fills in once games are graded.</div>';
+}
+function renderRatings(m) {
+  let T = D.teams || {}; const L = D.league || {};
+  if (Array.isArray(T)) T = {ncaab: T};
+  T = {...T, nhl: (T.nhl || []).filter(r => (r.games || 0) >= 10)};   // drops exhibition / all-star sides
+  const list = [['ncaab', 'NCAAB Ratings'], ['nhl', 'NHL Ratings']].filter(([k]) => (T[k] || []).length);
+  m.innerHTML = '<div style="height:8px"></div>' + list.map(([k, name]) => `<details class="slot mdl" data-id="${k}" ${ROPEN.has(k) ? 'open' : ''}>
+      <summary><span class="t mnm">${name}</span><span class="s"></span><span class="mlk">${T[k].length} ${TENNIS.has(k) ? 'players' : 'teams'}</span><span class="chev">›</span></summary>
+      <div class="body" data-b="${k}"></div></details>`).join('') + (list.length ? '' : '<div class="panel"><div class="empty">No ratings yet.</div></div>');
+  const fill = d => { const b = d.querySelector('[data-b]'); if (!b.innerHTML) b.innerHTML = ratingsBody(d.dataset.id, T[d.dataset.id] || [], L); };
+  m.querySelectorAll('details.mdl').forEach(d => {
+    if (d.open) fill(d);
+    d.addEventListener('toggle', () => { if (d.open) { ROPEN.add(d.dataset.id); fill(d); } else ROPEN.delete(d.dataset.id); });
+  });
+}
+function smoothPath(P) {   // rounded spline through every real point
+  if (P.length < 3) return P.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('');
+  const n = P.length, K = 0.4, f = v => v.toFixed(1), m = [];
+  for (let i = 0; i < n; i++) { const a = P[Math.max(i - 1, 0)], b = P[Math.min(i + 1, n - 1)];
+    m[i] = (b[1] - a[1]) / ((b[0] - a[0]) || 1e-9);
+    if (i > 0 && i < n - 1 && (P[i][1] - P[i - 1][1]) * (P[i + 1][1] - P[i][1]) <= 0) m[i] *= .35; }   // soften peaks/valleys
+  let s = `M${f(P[0][0])},${f(P[0][1])}`;
+  for (let i = 0; i < n - 1; i++) { const [x0, y0] = P[i], [x1, y1] = P[i + 1], dx = (x1 - x0) * K;
+    s += `C${f(x0 + dx)},${f(y0 + m[i] * dx)} ${f(x1 - dx)},${f(y1 - m[i + 1] * dx)} ${f(x1)},${f(y1)}`; }
+  return s;
+}
+function smoothVals(v, sg) {   // light Gaussian smoothing for display; first and last values stay exact
+  const n = v.length; if (n < 4) return v.slice();
+  const r = Math.ceil(sg * 3);
+  const sm = v.map((_, i) => { let a = 0, w = 0; for (let j = i - r; j <= i + r; j++) { const k = Math.max(0, Math.min(n - 1, j)), q = Math.exp(-((j - i) ** 2) / (2 * sg * sg)); a += v[k] * q; w += q; } return a / w; });
+  const d0 = v[0] - sm[0], d1 = v[n - 1] - sm[n - 1];
+  return sm.map((s, i) => s + d0 + (d1 - d0) * i / (n - 1));
+}
+function smoothTV(tv, x, y) {   // [[time, value]...] -> resample onto an even time grid, smooth, draw: no hitches at data points
+  if (tv.length < 3) return smoothPath(tv.map(p => [x(p[0]), y(p[1])]));
+  const N = 160, t0 = tv[0][0], t1 = tv[tv.length - 1][0], grid = [];
+  for (let i = 0, j = 0; i < N; i++) {
+    const t = t0 + (t1 - t0) * i / (N - 1);
+    while (j < tv.length - 2 && tv[j + 1][0] < t) j++;
+    const a = tv[j], b = tv[j + 1], f = b[0] > a[0] ? Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))) : 0;
+    grid.push([t, a[1] + (b[1] - a[1]) * f]);
+  }
+  const sv = smoothVals(grid.map(g => g[1]), N / 40);   // about the same smoothing as the 1D Results chart
+  return grid.map((g, i) => `${i ? 'L' : 'M'}${x(g[0]).toFixed(1)},${y(sv[i]).toFixed(1)}`).join('');
+}
+// when a bet's result landed: the game's end (tip + 3h), never later than when it was graded. Bets rebuilt
+// after the fact count on the day their game was played, not the night they were graded.
+const endT = b => { const g = new Date(b.graded_at).getTime(), e = b.start ? new Date(b.start).getTime() + 3 * 36e5 : g; return Math.min(g, e); };
+function drawPL(all, D, T) {
+  const el = document.getElementById('c1'), hv = document.getElementById('hv'), hc = document.getElementById('hc'), hr_ = document.getElementById('hr');
+  const ev = all.filter(b => GRADED(b.result) && b.graded_at).map(b => ({t: endT(b), u: b.profit || 0, r: b.result === 'push' ? 0 : (b.units || 1)})).sort((a, b) => a.t - b.t);
+  const now = Date.now(), DAY = 864e5, mid = new Date(D + 'T' + pad(DAY_RESET_HOUR) + ':00').getTime();
+  const locks = all.map(b => b.locked_at).filter(Boolean).map(s => new Date(s).getTime());
+  const first = Math.min(ev.length ? ev[0].t : now, locks.length ? Math.min(...locks) : now);
+  const start = {'1D': mid, '1W': now - 7 * DAY, '1M': now - 30 * DAY, '3M': now - 91 * DAY,
+    'YTD': new Date(D.slice(0, 4) + '-01-01T00:00').getTime(), 'ALL': Math.min(first, now - DAY)}[RNG];
+  const base = ev.filter(e => e.t < start).reduce((a, e) => a + e.u, 0), inR = ev.filter(e => e.t >= start && e.t <= now);
+  const pts = [{v: base, t: start}]; let cur = base; inR.forEach(e => { cur += e.u; pts.push({v: cur, t: e.t}); });
+  const N = Math.max(pts.length - 1, 1), col = cur - base >= -1e-9 ? 'var(--green)' : 'var(--red)';
+  const riskTo = k => inR.slice(0, k).reduce((a, e) => a + e.r, 0);
+  const setHead = (chg, risk) => { hv.textContent = sgnP(chg) + 'u'; hv.className = cls(chg) || ''; const roi = risk ? chg / risk : null;
+    hr_.className = 'roi'; hr_.style.color = 'var(--text)'; hr_.innerHTML = roi == null ? '' : '<span class="rl">ROI</span> ' + cv(roi * 100, 1, '%'); };
+  const tc = Math.abs(T.u) < 5e-4 ? 'flat' : T.u > 0 ? 'up' : 'down';
+  hc.className = 'chg ' + tc; hc.innerHTML = `<i>${tc === 'down' ? '▼' : '▲'}</i>${sgnP(T.u)}u (${rec(T)}) <span>Today</span>`;
+  setHead(cur - base, riskTo(inR.length));
+  document.querySelectorAll('.rng button').forEach(b => { b.style.background = b.dataset.r === RNG ? col : ''; });
+  const hb = document.querySelector('.hero'); if (hb) hb.className = 'hero ' + (cur - base >= -1e-9 ? 'up' : 'down');
+  const W = el.clientWidth || 600, H = 230, Pd = 6;
+  let lo = Math.min(base, ...pts.map(p => p.v)), hi = Math.max(base, ...pts.map(p => p.v));
+  const pd = Math.max((hi - lo) * .15, .5); lo -= pd; hi += pd;
+  const x = i => Pd + (W - 2 * Pd) * (pts.length < 2 ? 1 : i / N), y = v => Pd + (H - 2 * Pd) * (1 - (v - lo) / (hi - lo));
+  let g = `<line x1="0" x2="${W}" y1="${y(base).toFixed(1)}" y2="${y(base).toFixed(1)}" stroke="#8a8a8a" stroke-width="1.6" stroke-dasharray="1.5 7" stroke-linecap="round"/>`;
+  const sv = (() => { const v = pts.map(p => p.v), n = v.length; if (n < 3) return v;   // display smoothing: Gaussian, ends pinned to real values
+    const SM = {'1D': [.5, 20], '1W': [.8, 16], '1M': [1.1, 12], '3M': [1.4, 10], 'YTD': [1.7, 8], 'ALL': [2, 7]}[RNG] || [.9, 14], sg = Math.max(SM[0], (n - 1) / SM[1]), r = Math.ceil(sg * 3);   // longer range = smoother
+    const sm = v.map((_, i) => { let a = 0, w = 0; for (let j = i - r; j <= i + r; j++) { const k = Math.max(0, Math.min(n - 1, j)), q = Math.exp(-((j - i) ** 2) / (2 * sg * sg)); a += v[k] * q; w += q; } return a / w; });
+    const d0 = v[0] - sm[0], d1 = v[n - 1] - sm[n - 1]; return sm.map((s, i) => s + d0 + (d1 - d0) * i / (n - 1)); })();
+  const SP = smoothPath(sv.map((v, i) => [x(i), y(v)]));
+  { const fc = cur - base >= -1e-9 ? '#00c805' : '#ff5000', top = Math.min(...sv.map(v => y(v)));
+    g += `<defs><linearGradient id="plg" gradientUnits="userSpaceOnUse" x1="0" y1="${top.toFixed(1)}" x2="0" y2="${H}"><stop offset="0" stop-color="${fc}" stop-opacity=".32"/><stop offset="1" stop-color="${fc}" stop-opacity="0"/></linearGradient></defs>`;
+    g += `<path d="${SP}L${x(pts.length - 1).toFixed(1)},${H}L${x(0).toFixed(1)},${H}Z" fill="url(#plg)" stroke="none"/>`; }
+  g += `<path d="${SP}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  g += `<circle cx="${x(pts.length - 1).toFixed(1)}" cy="${y(cur).toFixed(1)}" r="5" fill="${col}"/>`;
+  if (!inR.length) g += `<text x="${W / 2}" y="${y(base) - 12}" text-anchor="middle">No bets graded ${RNG === '1D' ? 'yet today' : 'in this range'}</text>`;
+  g += `<line id="xh" y1="0" y2="${H}" stroke="#777" opacity="0"/><circle id="dd" r="5" fill="${col}" stroke="#000" stroke-width="2" opacity="0"/><rect id="hit" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Combined profit and loss">${g}</svg>`;
+  const svg = el.querySelector('svg'), xh = svg.querySelector('#xh'), dd = svg.querySelector('#dd');
+  const mv = e => { if (!inR.length) return; const r = svg.getBoundingClientRect(), px = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) * W / r.width;
+    const k = Math.max(0, Math.min(N, Math.round((px - Pd) / (W - 2 * Pd) * N))), p = pts[k];
+    xh.setAttribute('x1', x(k)); xh.setAttribute('x2', x(k)); xh.setAttribute('opacity', 1); dd.setAttribute('cx', x(k)); dd.setAttribute('cy', y(sv[k])); dd.setAttribute('opacity', 1);
+    setHead(p.v - base, riskTo(k)); };
+  const out = () => { xh.setAttribute('opacity', 0); dd.setAttribute('opacity', 0); setHead(cur - base, riskTo(inR.length)); };
+  const hit = svg.querySelector('#hit');
+  hit.addEventListener('mousemove', mv); hit.addEventListener('touchstart', mv, {passive: true}); hit.addEventListener('touchmove', mv, {passive: true});
+  hit.addEventListener('mouseleave', out); hit.addEventListener('touchend', out);
+}
+function dayStreak(all) {   // consecutive finished days all up (>0) or all down (<0); unfinished days skipped
+  const days = [...new Set(all.map(b => b.date))].sort().reverse();
+  let n = 0, dir = 0;
+  for (const d of days) {
+    const bs = all.filter(b => b.date === d);
+    if (bs.some(b => b.result === 'pending')) continue;
+    const g = bs.filter(b => GRADED(b.result));
+    if (!g.length) continue;
+    const u = g.reduce((a, b) => a + (b.profit || 0), 0), sg = u > 0.0001 ? 1 : u < -0.0001 ? -1 : 0;
+    if (!sg) break;
+    if (!dir) dir = sg;
+    if (sg !== dir) break;
+    n++;
+  }
+  return n >= 2 ? {n, dir} : null;
+}
+function streakBadge(st) {
+  if (!st) return '';
+  const hot = st.dir > 0, c = hot ? '#ff9f0a' : '#64d2ff';
+  const ico = hot
+    ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="${c}"><path d="M12 2c.6 3.2-1 5.2-2.6 7C7.8 10.8 6 12.7 6 15.5 6 19.1 8.7 22 12 22s6-2.9 6-6.5c0-2.4-1.1-4.2-2.3-5.6-.2 1.5-.9 2.6-2 3.2.4-3.6-.6-7.6-1.7-11.1zm0 18c-1.7 0-3-1.4-3-3.1 0-1.4.9-2.3 1.8-3.2.5-.5 1-1 1.3-1.7.8 1.1 2.9 2.6 2.9 4.9 0 1.7-1.3 3.1-3 3.1z"/></svg>`
+    : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2.5L15 4M9 20l3-2.5 3 2.5M4.3 10.3l3.7.7-1.2 3.6M19.7 13.7l-3.7-.7 1.2-3.6M4.3 13.7L8 13l-1.2-3.6M19.7 10.3L16 11l1.2 3.6"/></svg>`;
+  return `<div class="stk" style="color:${c}">${ico}<span>${st.n}</span></div>`;
+}
+function boardTile(k, S, x, st) {
+  const pc = v => v == null ? '<span class="nil">—</span>' : `<span class="${cls(v)}">${Math.abs(v * 100).toFixed(1)}%</span>`;
+  return `<div class="kpi bt ${x}" style="position:relative">${streakBadge(st)}<div class="k">${k}</div><div class="v ${cls(S.u)}">${sgnP(S.u)}u</div>
+    <div class="rec2">${rec(S)}</div>
+    <div class="ln"><span class="lb">ROI</span>${pc(S.roi)}</div>
+    <div class="ln"><span class="lb">CLV</span>${pc(S.clv)}</div>
+    ${S.pending ? `<div class="pd">${S.pending} pending</div>` : ''}</div>`;
+}
+function renderLog(m, D) {
+  const all = combined(), days = [...new Set(all.map(b => b.date))].sort().reverse();
+  let h = '<div style="height:8px"></div>';
+  // bet log
+  h += days.map(d => {
+    const bs = all.filter(b => b.date === d).sort((a, b) => (a.start_et || '').localeCompare(b.start_et || '') || a.src.localeCompare(b.src));
+    const s = summ(bs), g = s.w + s.l + s.p;
+    const dc = !g ? 'dpend' : s.u > 0.0001 ? 'dup' : s.u < -0.0001 ? 'ddn' : '';
+    return `<details class="day ${dc}" ${d === D ? 'open' : ''}><summary><span>${dayName(d)}</span><span class="${g ? cls(s.u) : ''}" style="${g ? '' : 'color:var(--muted)'}">${g ? rec(s) + ' · ' + sgnP(s.u) + 'u' : ''}${s.pending ? `<span style="color:var(--muted)">${g ? ' · ' : ''}${s.pending} pending</span>` : ''}</span></summary>
+      <table class="blt bl5"><tr><th class="l">Tip</th><th class="l">Bet</th><th>Price</th><th>CLV</th><th>Units</th></tr>
+      ${bs.map(b => `<tr class="bl ${b.src} r-${b.result}"><td class="l">${tm(b.start_et)}<span class="tv">${b.tv && b.tv.length ? b.tv[0] : '&nbsp;'}</span></td>
+        <td class="bet l"><span class="bt">${b.text}</span><span class="tm2">${b.tag || ''}</span></td><td>${fmtOdds(b.price)}</td>
+        ${(() => { const c = b.clv != null ? b.clv : (b.live && b.live.clv != null ? b.live.clv : null);
+          return `<td class="${c == null ? '' : cls(c)}">${c == null ? '—' : sgn(c * 100, 1) + '%'}</td>`; })()}
+        <td class="${GRADED(b.result) ? cls(b.profit) : ''}"><span class="u" style="${GRADED(b.result) ? '' : 'color:var(--muted);margin-right:9px'}">${GRADED(b.result) ? sgnP(b.profit) : (b.units && b.units !== 1 ? b.units + 'u' : '—')}</span></td></tr>`).join('')}
+      </table></details>`; }).join('');
+  m.innerHTML = h || '';
+  if (!days.length) m.innerHTML = '<div class="panel"><div class="empty">No bets yet.</div></div>';
+  fitBets(m);
+  m.querySelectorAll('details.day').forEach(d => d.addEventListener('toggle', () => fitBets(d)));
+}
+// a bet never gets cut off: if its text is wider than the column, shrink just that one until it fits
+function fitBets(root) {
+  root.querySelectorAll('td.bet .bt').forEach(el => {
+    el.style.fontSize = '';
+    if (!el.clientWidth) return;                 // inside a closed day: fitted when it opens
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 0.5 && fs > 7) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+  });
+}
+window.addEventListener('resize', () => { if (TAB === 'log') fitBets(document.getElementById('main')); });
+function renderResults(m, D) {
+  const all = combined(), S = summ(all), T = summ(all.filter(b => b.date === D));
+    let h = `<div class="hero"><div class="big"><span id="hv"></span><span class="roi" id="hr"></span></div>
+    <div class="chg" id="hc"></div><div id="c1"></div>
+    <div class="rng">${RANGES.map(r => `<button data-r="${r[0]}" class="${r[0] === RNG ? 'on' : ''}">${r[0]}</button>`).join('')}</div></div>
+  <div class="kpis">
+    ${boardTile('All time', S, '', dayStreak(all))}
+    ${boardTile('Today', T, '')}
+
+  </div>`;
+  // results by sport
+  const pcS = v => v == null ? '<span class="nil">—</span>' : `<span class="${cls(v)}">${Math.abs(v * 100).toFixed(1)}%</span>`;
+  h += `<div class="panel spb"><table class="spt"><colgroup><col class="c1"><col><col><col><col></colgroup>
+    <tr><th class="l">Model</th><th>Units</th><th>Record</th><th>ROI</th><th>CLV</th></tr>` +
+    GROUPS.map((k, i) => ({k, i, s: summ(all.filter(b => gk(b) === k))})).sort((a, b) => b.s.u - a.s.u || a.i - b.i).map(({k, s}) => { const g = s.w + s.l + s.p;   // most units on top
+    return `<tr><td class="l">${mkLbl(k)}</td><td class="${g ? cls(s.u) : ''}">${g ? sgnP(s.u) + 'u' : '0.00u'}</td><td class="w">${rec(s)}</td><td>${pcS(s.roi)}</td><td>${pcS(s.clv)}</td></tr>`; }).join('') + `</table></div>`;
+  // daily P&L
+  const days = [...new Set(all.map(b => b.date))].sort().reverse();
+  h += `<div class="panel"><h3>Daily P&L</h3>` + (days.length ? days.map(d => { const s = summ(all.filter(b => b.date === d)), g = s.w + s.l + s.p;
+    return `<div class="drow"><span>${dayName(d)}<span class="rec">${rec(s)}${s.pending ? ' · ' + s.pending + ' pending' : ''}</span></span><b class="${g ? cls(s.u) : ''}">${g ? sgnP(s.u) + 'u' : '<span style="color:var(--muted);font-weight:500">pending</span>'}</b></div>`; }).join('')
+    : '<div class="empty">No bets yet.</div>') + `</div>`;
+  m.innerHTML = h;
+  m.querySelectorAll('.rng button').forEach(b => b.onclick = () => { RNG = b.dataset.r; renderResults(m, D); });
+  drawPL(all, D, T);
+}
+function summ(bs) {
+  const g = bs.filter(b => GRADED(b.result)), w = g.filter(b => b.result === 'win').length, l = g.filter(b => b.result === 'loss').length,
+    p = g.filter(b => b.result === 'push').length, u = g.reduce((a, b) => a + (b.profit || 0), 0),
+    risk = g.filter(b => b.result !== 'push').reduce((a, b) => a + (b.units || 1), 0),
+    clv = bs.filter(b => b.clv != null && (b.src === 'p' || b.close_final)).map(b => b.clv);
+  return {w, l, p, u, roi: risk ? u / risk : null, pending: bs.filter(b => b.result === 'pending').length,
+    clv: clv.length ? clv.reduce((a, b) => a + b, 0) / clv.length : null, clvn: clv.length, n: bs.length};
+}
+function kpi(k, v, sub, c = '', x = '') { return `<div class="kpi ${x}"><div class="k">${k}</div><div class="v ${c}">${v}</div><div class="s">${sub || ''}</div></div>`; }
+function clvTodayPanel() {
+  return `<div class="panel" id="p3" style="margin-top:28px">
+    <h3 style="display:flex;justify-content:space-between;align-items:flex-start">Today's CLV <span id="ctv" class="ctv3"></span></h3>
+    <div class="sub3" id="cts" style="display:none"></div><div id="c3"></div></div>`;
+}
+function drawClvTodayCombined(D) {
+  const el = document.getElementById('c3'); if (!el) return;
+  const P_ = combinedClvToday(D), tv = document.getElementById('ctv'), ts = document.getElementById('cts');
+  const pn = document.getElementById('p3');   // box outline: red below 0%, white at 0.00%, green above
+  if (pn) { const v = P_.length ? Math.round(P_[P_.length - 1].avg * 10000) : null;
+    pn.style.borderColor = v == null ? '' : v > 0 ? 'var(--green)' : v < 0 ? 'var(--red)' : '#fff'; }
+  if (!P_.length) { el.innerHTML = `<div class="empty" style="padding:18px 0;text-align:center">Starts once today's bets have a price to compare against.</div>`; tv.textContent = ''; ts.textContent = ''; return; }
+  const last = P_[P_.length - 1], col = v => v >= 0 ? 'var(--green)' : 'var(--red)';
+  const dir = p => { const i = P_.indexOf(p), q = i > 0 ? P_[i - 1] : null;   // which way CLV moved since the point before
+    if (!q) return ''; const d = Math.round(p.avg * 10000) - Math.round(q.avg * 10000);
+    return `<span class="cdir">${d > 0 ? '▲' : d < 0 ? '▼' : '▬'}</span>`; };
+  const setV = p => { tv.innerHTML = `<span style="color:${col(p.avg)}">${dir(p)}${sgn(p.avg * 100, 2)}%</span>${p.xp == null ? '' : `<span class="ev3"><span class="evl">EXP PROFIT</span><span style="color:${col(p.xp)}">${sgnP(p.xp, 2)}u</span></span>`}`;
+    ts.innerHTML = `<span style="color:${col(p.avg)}">${new Date(p.ms).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})} · ${p.n} bets · ${p.final} closed</span>`; };
+  const SO = [], SP = [];
+  const W = el.clientWidth || 600, H = 160, L = 40, R = 10, T = 10, B = 22;
+  const m = Math.max(0.5, ...P_.concat(SO, SP).map(p => Math.abs(p.avg * 100))) * 1.15;
+  const t0 = new Date(D + 'T00:15').getTime(), t1 = new Date(D + 'T23:45').getTime();   // the whole day, 12:15 AM to 11:45 PM
+  const x = t => L + (W - L - R) * (t - t0) / (t1 - t0), y = v => T + (H - T - B) * (1 - (v + m) / (2 * m));
+  const step = m > 3 ? Math.ceil(m / 2) : m > 1.5 ? 1 : 0.5;
+  let g = [step, -step].filter(v => Math.abs(v) <= m).map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2a2a2a"/><text x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end">${v > 0 ? '+' : ''}${v}%</text>`).join('');
+  g += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="#8a8a8a" stroke-width="1.4" stroke-dasharray="1.5 6" stroke-linecap="round"/><text x="${L - 6}" y="${y(0) + 3.5}" text-anchor="end">0%</text>`;
+  const line = (pts, stroke, w, op) => pts.length ? `<path d="${smoothLine(pts, x, y)}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-opacity="${op}" stroke-linejoin="round"/>` +
+    `<circle cx="${x(pts[pts.length - 1].ms).toFixed(1)}" cy="${y(pts[pts.length - 1].avg * 100).toFixed(1)}" r="3" fill="${stroke}" fill-opacity="${op}"/>` : '';
+
+  g += `<path d="${smoothLine(P_, x, y)}" fill="none" stroke="${col(last.avg)}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g += `<circle cx="${x(last.ms).toFixed(1)}" cy="${y(last.avg * 100).toFixed(1)}" r="4.5" fill="${col(last.avg)}"/>`;
+  const hm = ms => new Date(ms).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  g += `<text x="${L}" y="${H - 6}">${hm(t0)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${hm(t1)}</text>`;
+  g += `<line id="cxh" y1="${T}" y2="${H - B}" stroke="#777" opacity="0"/><circle id="cdd" r="4.5" stroke="#000" stroke-width="2" opacity="0"/><rect id="chit" x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent"/>`;
+  const lastOf = a => { if (!a.length) return '—'; const v = a[a.length - 1].avg * 100;   // legend: color shows the sign
+    return `<span class="${cls(v)}">${Math.abs(v).toFixed(2)}%</span>`; };
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Today's CLV">${g}</svg>`;
+
+  setV(last);
+  const svg = el.querySelector('svg'), xh = svg.querySelector('#cxh'), dd = svg.querySelector('#cdd');
+  const mv = e => { const r = svg.getBoundingClientRect(), px = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) * W / r.width;
+    let b = P_[0]; P_.forEach(p => { if (Math.abs(x(p.ms) - px) < Math.abs(x(b.ms) - px)) b = p; });
+    xh.setAttribute('x1', x(b.ms)); xh.setAttribute('x2', x(b.ms)); xh.setAttribute('opacity', 1);
+    dd.setAttribute('cx', x(b.ms)); dd.setAttribute('cy', y(b.avg * 100)); dd.setAttribute('fill', col(b.avg)); dd.setAttribute('opacity', 1); setV(b); };
+  const out = () => { xh.setAttribute('opacity', 0); dd.setAttribute('opacity', 0); setV(last); };
+  const hit = svg.querySelector('#chit');
+  hit.addEventListener('mousemove', mv); hit.addEventListener('touchstart', mv, {passive: true}); hit.addEventListener('touchmove', mv, {passive: true});
+  hit.addEventListener('mouseleave', out); hit.addEventListener('touchend', out);
+}
+function mv(a, b) { if (a == null || b == null || a === b) return ''; const d = b - a; return `<span class="mv ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>`; }
+function gameRow(sp, g) {
+  const o = g.open || {}, c = g.cur || {}, cl = g.close || {};
+  const now = g.state === 'pre' ? c : cl;
+  const os = (o.spread || [])[0], ns = ((now || {}).spread || [])[0], ot = (o.total || [])[0], nt = ((now || {}).total || [])[0];
+  const sp1 = D.sports.find(s => s.key === sp) || {};
+  const pr = g.preds || {}, sigs = Object.entries(pr).filter(([mk, p]) => p.exp_clv != null && p.exp_clv > 0);
+  let pills = '';
+  if (sp1.spread && (os != null || ns != null)) pills += `<span class="pill">${g.home.abbr} <b>${fmtLine(ns ?? os)}</b>${mv(os, ns)}</span>`;
+  if (ot != null || nt != null) pills += `<span class="pill ${sigs.length ? 'hide-m' : ''}">O/U <b>${nt ?? ot}</b>${mv(ot, nt)}</span>`;
+  sigs.forEach(([mk, p]) => {
+    const side = mk === 'spread' ? (p.side === 'home' ? `${g.home.abbr} ${fmtLine(ns)}` : `${g.away.abbr} ${fmtLine(ns == null ? null : -ns)}`)
+      : mk === 'ml' ? `${p.side === 'home' ? g.home.abbr : g.away.abbr} ML` : `${p.side === 'over' ? 'O' : 'U'} ${nt}`;
+    pills += `<span class="pill sg">⚡ <b>${side}</b><span class="w">${spct(p.exp_clv, 1)}</span></span>`;
+  });
+  if (g.grades && g.result && g.result.hs != null) {
+    pills = `<span class="pill gr">${g.away.abbr} ${g.result.as} - ${g.result.hs} ${g.home.abbr}</span>` + pills;
+  }
+  const when = g.state === 'pre' ? tm(g.start) : g.state === 'final' ? 'Final' : g.state === 'live' ? `<span class="down">● ${g.detail || 'Live'}</span>` : (g.detail || '');
+  const moves = (g.hist || []).length;
+  return `<div class="g ${sigs.length ? 'sig' : ''}" data-g="${sp}|${g.id}"><div class="row">
+    <span class="lab2"><span class="top">${logo(g.away.logo)}<b>${g.away.abbr}</b><span class="at">@</span>${logo(g.home.logo)}<b>${g.home.abbr}</b></span>
+      <span class="sub">${when} · ${moves} reading${moves === 1 ? '' : 's'}${o.spread || o.total ? '' : ' · no line yet'}</span></span>
+    <span class="pills">${pills}</span></div>${OPENG.has(sp + '|' + g.id) ? gameDetail(sp, g) : ''}</div>`;
+}
+function gameDetail(sp, g) {
+  const H = (g.hist || []).map(h => ({t: new Date(h[0]).getTime(), s: h[1], o: h[2]}));
+  const o = g.open || {};
+  let chart = '<div class="empty">No 15-minute readings yet.</div>';
+  if (H.length) {
+    const tip = new Date(g.start).getTime(), t0 = H[0].t, t1 = Math.max(Math.min(tip, Date.now()), t0 + 36e5);
+    const W = 600, Hh = 120, L = 34, R = 34, T = 8, B = 18;
+    const x = t => L + (W - L - R) * (t - t0) / (t1 - t0);
+    const ser = (k, col, side) => {
+      const v = H.map(h => h[k]).filter(z => z != null); if (!v.length) return '';
+      const lo = Math.min(...v) - .5, hi = Math.max(...v) + .5, y = z => T + (Hh - T - B) * (1 - (z - lo) / (hi - lo));
+      const pts = H.filter(h => h[k] != null); let d = '';
+      pts.forEach((p, i) => { const X = x(p.t).toFixed(1), Y = y(p[k]).toFixed(1); d += i ? `H${X}V${Y}` : `M${X},${Y}`; });
+      d += `H${x(t1).toFixed(1)}`;
+      return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"/>` +
+        `<text x="${side === 'l' ? L - 4 : W - R + 4}" y="${y(hi - .5) + 3}" text-anchor="${side === 'l' ? 'end' : 'start'}" style="fill:${col}">${side === 'l' ? fmtLine(hi - .5) : hi - .5}</text>` +
+        `<text x="${side === 'l' ? L - 4 : W - R + 4}" y="${y(lo + .5) + 3}" text-anchor="${side === 'l' ? 'end' : 'start'}" style="fill:${col}">${side === 'l' ? fmtLine(lo + .5) : lo + .5}</text>`;
+    };
+    chart = `<svg viewBox="0 0 ${W} ${Hh}" height="${Hh}">${ser('s', 'var(--gold)', 'l')}${ser('o', 'var(--aqua)', 'r')}
+      <text x="${L}" y="${Hh - 3}">${tm(new Date(t0).toISOString())}</text><text x="${W - R}" y="${Hh - 3}" text-anchor="end">${t1 >= tip ? 'tip' : 'now'}</text></svg>
+      <div class="leg"><span><i style="background:var(--gold)"></i>${g.home.abbr} spread</span><span><i style="background:var(--aqua)"></i>Total</span></div>`;
+  }
+  const r = g.rating, c = g.cur || g.close || {}, cl = g.close;
+  const ln = k => { const v = (o[k] || []); const n = (c[k] || []); return `${k === 'spread' ? fmtLine(v[0]) : v[0] ?? '—'} → ${k === 'spread' ? fmtLine(n[0]) : n[0] ?? '—'}`; };
+  let info = `<b>Open → ${g.state === 'pre' ? 'now' : 'close'}:</b> ${g.home.abbr} ${ln('spread')} · total ${ln('total')} · ML ${fmtOdds((o.ml || [])[0])}/${fmtOdds((o.ml || [])[1])} → ${fmtOdds((c.ml || [])[0])}/${fmtOdds((c.ml || [])[1])}`;
+  const f = g.fair;
+  if (f) info += `<br><b>Cukey fair line:</b> <span class="gd">${g.home.abbr} ${fmtLine(f.line)} · total ${f.total ?? '—'} · ${g.home.abbr} ${f.p == null ? '—' : Math.round(f.p * 100) + '%'} (${fmtOdds((f.ml || [])[0])}/${fmtOdds((f.ml || [])[1])})</span>`;
+  if (r) info += `<br><b>Ratings:</b> ${r.eff_line != null ? `efficiency ${g.home.abbr} ${fmtLine(Math.round(r.eff_line * 2) / 2)}, tempo ${r.tempo} · ` : ''}points ${g.home.abbr} ${fmtLine(Math.round((r.line || 0) * 2) / 2)} · Elo ${fmtLine(Math.round((r.elo_line || 0) * 2) / 2)}${r.form ? ` · form ${r.form > 0 ? g.home.abbr : g.away.abbr} +${Math.abs(r.form).toFixed(1)}` : ''}${r.b2b_h ? ` · ${g.home.abbr} on a back-to-back` : ''}${r.b2b_a ? ` · ${g.away.abbr} on a back-to-back` : ''} <span style="color:var(--muted)">(${r.games} games known)</span>`;
+  const inj = g.inj || {}, il = k => (inj[k] || []).map(p => `${p[0]}${p[1] ? ' ' + p[1] : ''} <span class="down">${p[2]}</span>`).join(', ');
+  if ((inj.home || []).length || (inj.away || []).length) info += `<br><b>Injuries:</b> ${(inj.away || []).length ? `${g.away.abbr}: ${il('away')}` : ''}${(inj.home || []).length && (inj.away || []).length ? ' · ' : ''}${(inj.home || []).length ? `${g.home.abbr}: ${il('home')}` : ''}`;
+  if (g.weather && (g.weather.temp != null || g.weather.wind != null) && !g.weather.indoor) info += `<br><b>Weather:</b> ${g.weather.temp != null ? Math.round(g.weather.temp) + '°' : ''}${g.weather.wind != null ? ' · wind ' + Math.round(g.weather.wind) + ' mph' : ''}`;
+  Object.entries(g.preds || {}).forEach(([mk, p]) => {
+    info += `<br><b>Model (${MKL[mk]}):</b> expects ${mk === 'ml' ? `${g.home.abbr}'s win % to ${p.pred > 0 ? 'rise' : 'fall'} ${Math.abs(p.pred)} pts` : `the line to move ${p.pred > 0 ? 'up' : 'down'} ${Math.abs(p.pred)}`} by the close → ${p.side} now, expected CLV ${spct(p.exp_clv, 1)} <span style="color:var(--muted)">(${cpLong(p.cp).toLowerCase()})</span>`;
+  });
+  if (g.grades) info += `<br><b>Graded at the close:</b> spread ${g.grades.spread || '—'} · total ${g.grades.total || '—'} · ML ${g.grades.ml}`;
+  return `<div class="gx">${chart}<div class="info">${info}</div></div>`;
+}
+function renderLines(m) {
+  const now = new Date(), today = ymd(now);
+  let h = '<div style="height:8px"></div>';
+  const soon = k => (D.lines[k] || []).filter(g => { const t = new Date(g.start) - now; return t > -3 * 36e5 && t < 24 * 36e5; }).length;
+  let firstSoon = D.sports.findIndex(x => soon(x.key));
+  if (firstSoon < 0) firstSoon = D.sports.findIndex(x => (D.lines[x.key] || []).length);
+  D.sports.forEach((s, i) => {
+    const rows = (D.lines[s.key] || []);
+    const pre = rows.filter(g => g.state === 'pre'), sig = rows.filter(g => Object.values(g.preds || {}).some(p => p.exp_clv > 0));
+    const id = 'sp-' + s.key;
+    if (!OPENED && i === firstSoon) OPEN.add(id);
+    const byDay = {};
+    rows.forEach(g => { const d = ymd(new Date(g.start)); (byDay[d] = byDay[d] || []).push(g); });
+    const body = rows.length ? Object.keys(byDay).sort().map(d => `<div class="dayh">${d === today ? 'Today' : dayName(d)}</div>` + byDay[d].map(g => gameRow(s.key, g)).join('')).join('')
+      : '<div class="empty">No games on the board.</div>';
+    h += `<details class="slot ${sig.length ? 'loaded' : ''}" data-id="${id}" ${OPEN.has(id) ? 'open' : ''}>
+      <summary><span class="t">${s.label}</span><span class="s">${rows.length} games · ${pre.length} upcoming${sig.length ? ` · ${sig.length} signal${sig.length === 1 ? '' : 's'}` : ''}</span>
+      <span class="n">${(D.coverage[s.key] || {}).readings || 0}</span><span class="chev">›</span></summary><div class="body">${body}</div></details>`;
+  });
+  h += `<div class="legend2">Lines are DraftKings (via ESPN), read every 15 minutes from the moment they open. ▲▼ = move since the open. ⚡ gold = the model expects the line to move against this side by the close (expected CLV after vig). Tap a game for its full line history.</div>`;
+  m.innerHTML = h;
+  OPENED = true;
+  m.querySelectorAll('details.slot').forEach(d => d.addEventListener('toggle', () => d.open ? OPEN.add(d.dataset.id) : OPEN.delete(d.dataset.id)));
+  m.querySelectorAll('.g>.row').forEach(r => r.addEventListener('click', () => { const k = r.parentElement.dataset.g; OPENG.has(k) ? OPENG.delete(k) : OPENG.add(k); renderLines(m); }));
+}
+
+// ================= Signals =================
+function renderSignals(m) {
+  const S = D.signals || [], closed = S.filter(s => s.clv != null), graded = S.filter(s => ['win', 'loss', 'push'].includes(s.result));
+  const avg = closed.length ? closed.reduce((a, s) => a + s.clv, 0) / closed.length : null, beat = closed.filter(s => s.clv > 0).length;
+  const prof = s => s.result === 'win' ? (s.price > 0 ? s.price / 100 : 100 / -s.price) : s.result === 'loss' ? -1 : 0;
+  const u = graded.reduce((a, s) => a + prof(s), 0), w = graded.filter(s => s.result === 'win').length, l = graded.filter(s => s.result === 'loss').length;
+  let h = `<div class="kpis" style="margin-top:8px">
+    <div class="kpi gk"><div class="k">CLV (after vig)</div><div class="v ${cls(avg)}">${spct(avg)}</div><div class="s">beat close ${closed.length ? pct(beat / closed.length, 0) : '—'} · ${closed.length} closed</div></div>
+    <div class="kpi"><div class="k">Record (1u paper)</div><div class="v ${cls(u)}">${u >= 0 ? '+' : '−'}${Math.abs(u).toFixed(2)}u</div><div class="s">${w}-${l} · ${S.length - closed.length} still open</div></div></div>
+    <div class="legend2" style="margin:-4px 2px 12px">Every call the model makes is logged the first time a game enters a checkpoint (open, 48, 24, 12, 6, 3, 1h before tip), at that moment's line and price, then scored against the close. No-move CLV is about −2.4% (the vig): anything above 0 beat the market. Last 30 days.</div>`;
+  const days = {};
+  S.forEach(s => { const d = ymd(new Date(s.start)); (days[d] = days[d] || []).push(s); });
+  const ks = Object.keys(days).sort().reverse();
+  if (!ks.length) h += '<div class="empty">No signals yet. They start once a sport\'s model has learned from enough closed games.</div>';
+  ks.forEach((d, i) => {
+    const bs = days[d].sort((a, b) => a.start.localeCompare(b.start)), c = bs.filter(s => s.clv != null);
+    const a = c.length ? c.reduce((x, s) => x + s.clv, 0) / c.length : null;
+    h += `<details class="day" ${i === 0 ? 'open' : ''}><summary><span>${dayName(d)}</span><span class="${cls(a)}">${bs.length} · CLV ${spct(a, 1)}</span></summary><div class="scroll"><table>
+      <tr><th>Tip</th><th class="l">Bet</th><th>When</th><th>Exp</th><th>CLV</th><th>Result</th></tr>
+      ${bs.map(s => { const bet = s.mkt === 'spread' ? `${s.side === 'home' ? s.home : s.away} ${fmtLine(s.side === 'home' ? s.line : -s.line)}` : s.mkt === 'ml' ? `${s.side === 'home' ? s.home : s.away} ML ${fmtOdds(s.price)}` : `${s.side === 'over' ? 'Over' : 'Under'} ${s.line}`;
+        return `<tr><td>${tm(s.start)}</td><td class="bet">${lbl(s.sport)} ${bet} (${fmtOdds(s.price)})<span class="tm">${s.game}</span></td><td>${cpShort(s.cp)}</td>
+        <td class="edg">${spct(s.exp_clv, 1)}</td><td class="${cls(s.clv)}">${spct(s.clv, 1)}</td><td><span class="res ${s.result || 'pending'}">${(s.result || 'pending').toUpperCase()}</span></td></tr>`; }).join('')}
+      </table></div></details>`;
+  });
+  m.innerHTML = h;
+}
+
+// ================= Model =================
+const MKL = {spread: 'spread', total: 'total', ml: 'moneyline'}, MKL2 = {spread: 'Spreads', total: 'Totals', ml: 'Moneylines'};
+function renderModelCore(m) {
+  const sports = D.sports.filter(s => D.models[s.key]);
+  if (!sports.find(s => s.key === MS)) MS = (sports[0] || {}).key;
+  const md = (D.models[MS] || {}), mks = Object.keys(md).filter(k => md[k] && md[k].status);
+  if (!mks.includes(MM)) MM = mks[0] || 'total';
+  const M = md[MM] || {}, E = M.eval || {}, F = (D.features || {})[MM] || [];
+  let h = `<div class="chips" style="margin-top:8px">${sports.map(s => `<button class="chip ${s.key === MS ? 'on' : ''}" data-s="${s.key}">${s.label}</button>`).join('')}</div>
+    <div class="chips">${mks.map(k => `<button class="chip ${k === MM ? 'on' : ''}" data-m="${k}">${MKL2[k]}</button>`).join('')}</div>`;
+  const st = M.status || 'Learning';
+  const stTxt = {Learning: `Still collecting: needs ${D.min_train} closed games to start (has ${M.n_games || 0}).`,
+    Quiet: 'Trained, but it hasn\'t seen moves big enough to call. Usually a sign the market here is hard to beat early.',
+    Early: 'Making calls, but fewer than 100 have closed: too few to trust yet.',
+    Low: 'Its calls have NOT been beating the close after vig. Treat as unproven.',
+    Medium: 'Leaning positive: more likely than not it beats the close after vig, but not proven.',
+    High: 'Strong: its calls have beaten the close after vig with 85%+ confidence.',
+    Proven: 'Proven: 95%+ confidence its calls beat the close after vig.'}[st];
+  h += `<div class="panel"><h3><span>${lbl(MS)} ${MKL2[MM].toLowerCase()} <span class="stat st-${st}">${st}</span></span>
+      <span class="ctv"><span class="${E.p == null ? 'flat' : E.p >= .95 ? 'gd' : E.p >= .5 ? 'up' : 'down'}">${E.p == null ? '—' : Math.round(E.p * 100) + '%'}</span><span class="ev">confidence edge is real</span></span></h3>
+      <div class="sub2">${stTxt}${(D.hold || {})[MS] ? `<br><span class="down"><b>Held: no ${lbl(MS)} bets.</b></span> ${D.hold[MS]}` : ''}</div>
+      <div class="kpis" style="margin:8px 0 0">
+        <div class="kpi"><div class="k">Test CLV</div><div class="v ${cls(E.clv)}">${spct(E.clv)}</div><div class="s">${E.clv_n || 0} calls · after vig</div></div>
+        <div class="kpi"><div class="k">Direction right</div><div class="v">${pct(E.hit, 0)}</div><div class="s">when it calls a move</div></div>
+        <div class="kpi"><div class="k">Move error</div><div class="v">${E.mae_model ?? '—'}</div><div class="s">pts vs ${E.mae_naive ?? '—'} guessing "no move"${E.trust != null ? ` · trust ${E.trust.toFixed(2)}×` : ''}</div></div>
+        <div class="kpi"><div class="k">Learned from</div><div class="v">${(M.n_games || 0).toLocaleString()}</div><div class="s">games · ${(M.by_source || {}).intraday || 0} 15-min + ${(M.by_source || {}).open || 0} open rows</div></div>
+      </div></div>`;
+  { const G = D.guard || {}, cap = E.cap || {}, ss = (D.skip_summary || {})[MS + '|' + MM] || {n: 0}, sl = (D.skips || []).filter(s => s.sport === MS && s.mkt === MM).slice(0, 5);
+    const lim = MM === 'ml' ? `${G.gap_ml} win-% points` : `${(G.gap_sd * ((G.sd || {})[MS] || [0, 0])[MM === 'spread' ? 0 : 1]).toFixed(1)} points`;
+    const rule = cap.measured ? (cap.gap != null ? `Skips calls more than <b>${cap.gap}</b> off the market. In testing, its biggest ${cap.n_tail} gaps averaged <span class="${cls(cap.clv_tail)}">${spct(cap.clv_tail)}</span> CLV vs <span class="${cls(cap.clv_kept)}">${spct(cap.clv_kept)}</span> for the rest.`
+        : `<b>No cap.</b> In ${cap.n} test calls its biggest gaps did no worse than the rest, so nothing is cut.`)
+      : `Starting caps until it has ${G.min_calls} test calls (has ${cap.n || 0}): skip above +${Math.round((G.max || 0) * 100)}% edge or more than ${lim} off the market.`;
+    h += `<div class="panel"><h3>Too good to be true <span class="ctv"><span class="${ss.n ? 'gd' : 'flat'}">${ss.n}</span><span class="ev">skipped</span></span></h3>
+      <div class="sub2">When the market sits far off Cukey's number it sometimes knows something Cukey can't see (a late scratch, weather, bad data). This only catches outliers, never more than the top ${Math.round((G.max_cut || 0) * 100)}% of gaps, so volume stays up. ${rule}
+      Anything above +${Math.round((G.hard || 0) * 100)}% edge is always skipped. Bets are also held (re-checked every 15 min) if the line jumps ${MM === 'ml' ? (G.steam || {}).ml + ' win-% pts' : (G.steam || {})[MM] + ' pts'} in ${G.steam_min} minutes with no injury news.</div>
+      ${ss.n ? `<div class="kpis" style="margin:8px 0 0"><div class="kpi"><div class="k">Skips' CLV</div><div class="v ${cls(ss.clv)}">${spct(ss.clv)}</div><div class="s">if they'd been bet · negative = skipping was right</div></div>
+        <div class="kpi"><div class="k">Skips' units</div><div class="v ${cls(ss.units)}">${ss.graded ? sgnP(ss.units) + 'u' : '—'}</div><div class="s">${ss.graded} graded</div></div></div>` : ''}
+      ${sl.map(s => `<div class="drow"><span>${s.game} · <span class="gd">${s.mkt === 'ml' ? (s.side === 'home' ? s.home : s.away) + ' ' + fmtOdds(s.price) : s.mkt === 'spread' ? (s.side === 'home' ? s.home : s.away) + ' ' + fmtLine(s.side === 'home' ? s.line : -s.line) : (s.side === 'over' ? 'O ' : 'U ') + s.line}</span><span class="rec" style="display:block;margin:2px 0 0;white-space:normal">${s.reason}</span></span><b class="${s.clv == null ? '' : cls(s.clv)}">${s.clv == null ? 'pending' : spct(s.clv, 1)}</b></div>`).join('')}</div>`; }
+  h += `<div class="panel"><h3>Confidence over time <span class="ctv" id="cfv"></span></h3><div class="sub2">After each daily refit: the chance the model's true CLV (after vig) is above zero, from its walk-forward test. 95% = proven.</div><div id="mc1"></div></div>`;
+  h += `<div class="panel"><h3>When to bet <span class="ctv">${E.sweet ? `<span class="gd">${cpLong(E.sweet)}</span><span class="ev">${E.sweet === 'open' && D.opens && D.opens[MS] ? 'locks ' + D.opens[MS].text : 'current sweet spot'}</span>` : '<span class="flat">—</span><span class="ev">needs 30+ calls per time</span>'}</span></h3>
+      <div class="sub2">Bars: average CLV (after vig) of the model's calls by when the line was read; the gold bar is the lock time, picked as the best CLV even after allowing for noise (needs 30+ calls). The dotted line is −2.4% = betting with no edge. <span style="color:var(--aqua)">→ us</span>: across every game, bet or not, the share of the gap between the market and Cukey's fair line that closed by tip from that time (100% = the line moved all the way to our number). Re-measured daily from every 15-minute reading.</div><div id="mc2"></div></div>`;
+  h += `<div class="panel"><h3>Accuracy over time</h3><div class="sub2"><span class="gd">Gold</span> = the model's average miss on the move to the close (${MM === 'ml' ? 'win-% points' : 'points'}). <span style="color:var(--muted)">Gray</span> = guessing "no move". Gold under gray = the model is learning something real.</div><div id="mc3"></div></div>`;
+  h += `<div class="panel"><h3>What the model weighs</h3><div class="sub2">Current weights (points of predicted line move per unit). Gold bars push the line up, aqua push it down. These are refit every morning on everything stored, so they shift as data piles up.</div><div id="mw"></div></div>`;
+  h += `<div class="panel"><h3>How the weights are changing</h3><div class="sub2">Each line is one factor's weight after every daily refit. Flat lines = the model has settled; drifting lines = it's still learning.</div><div id="mc4"></div><div class="legend2" id="mc4l"></div></div>`;
+  h += `<div class="panel how"><h3>How it works</h3>
+    <p><b>1. Record everything.</b> Every 15 minutes it reads DraftKings' spread, total and moneyline for every NFL, NCAAF, NBA, NCAAB and NHL game, from the moment a line opens until tip, plus every team's injury report. Any change is saved with the time. The last reading before tip is the close; the final score grades every line, and the box score records possessions, yards per play, shots and who actually played.</p>
+    <p><b>2. Rate the teams.</b> Four ratings, rebuilt every run walking forward through the season so no game sees its own result: <b>efficiency</b> (KenPom-style adjusted points per 100 possessions and tempo for hoops, yards per play for football, shots for hockey), <b>points</b> offense/defense, <b>Elo</b>, and <b>recent form</b>. Plus rest days and back-to-backs. See the Teams tab.</p>
+    <p><b>3. Price every game.</b> The fair-line model learns what each of those is worth in points, along with home edge and who's out (a full-time starter, the starting QB or the starting goalie), from every finished game. That gives Cukey its own spread, total and win % (Fair line tab).</p>
+    <p><b>4. Learn how lines move.</b> At each checkpoint (open, 48, 24, 12, 6, 3, 1 hours before tip) it asks: how far did the line still move by the close? The main input is the gap between Cukey's fair line and the market: sharp money pushes lines toward the right number. Injury news since the open, momentum, price shading, line size and time to tip go in too. Spreads and totals in points, moneylines in win-% points. Refit every morning.</p>
+    <p><b>5. Test honestly.</b> Everything is walk-forward: each test day is predicted by a model trained only on days before it. The score that matters is CLV after vig (no move ≈ −2.4%).</p>
+    <p><b>6. Find the timing.</b> It measures which checkpoint gives the best CLV per sport and market: that's when Cukey locks bets, so a sport can have several lock times a day (each market, each tip time). When the opening line is best, it locks at the clock time that sport's lines are usually up, learned from the openings it watches, with a cushion so most lines are posted.</p>
+    <p><b>7. Bet only when it's earned.</b> A market locks bets only once its test CLV is positive with real confidence (Medium or better). Then each game gets one look at the sweet spot: if the model expects the line to move against a side (0.5 pts spreads/totals, 0.1 goals NHL totals, 1.5 win-% moneylines) with expected CLV of +0.5% or better after vig, it locks.</p></div>`;
+  m.innerHTML = h;
+  m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { MS = b.dataset.s; keep('ib_ms', MS); renderModelCore(m); });
+  m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { MM = b.dataset.m; keep('ib_mm', MM); renderModelCore(m); });
+  const hist = (D.history || []).filter(x => x.sport === MS && x.mkt === MM).sort((a, b) => a.date.localeCompare(b.date));
+  drawLine('mc1', hist.map(x => ({d: x.date, v: x.p})), {lo: 0, hi: 1, ref: [.5, .95], fmt: v => Math.round(v * 100) + '%', col: v => v >= .95 ? 'var(--gold)' : v >= .5 ? 'var(--green)' : 'var(--red)', val: 'cfv'});
+  drawCp('mc2', E.by_cp || {}, E.sweet);
+  drawMulti('mc3', hist, [['mae_model', 'var(--gold)'], ['mae_naive', '#8a8a8e']], v => v.toFixed(2));
+  drawWeights('mw', M.weights, F);
+  const names = F.map(f => f.name), top = (M.weights || []).map((w, i) => [i, Math.abs(w)]).filter(([i]) => i > 0 && i < 6).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+  const cols = ['var(--gold)', 'var(--aqua)', 'var(--blue)', '#e879f9'];
+  drawMulti('mc4', hist.map(x => Object.fromEntries(top.map((i, j) => ['w' + j, x.weights ? x.weights[i] : null]).concat([['date', x.date]]))), top.map((i, j) => ['w' + j, cols[j]]), v => v.toFixed(2));
+  document.getElementById('mc4l').innerHTML = top.map((i, j) => `<span style="color:${cols[j]};margin-right:12px">● ${names[i]}</span>`).join('');
+}
+function noData(id, msg) { document.getElementById(id).innerHTML = `<div class="empty" style="padding:16px 0;text-align:center">${msg}</div>`; }
+function drawLine(id, P, o) {
+  P = P.filter(p => p.v != null);
+  if (!P.length) return noData(id, 'Fills in after the model\'s first walk-forward test.');
+  const W = 600, H = 160, L = 40, R = 10, T = 10, B = 20, n = P.length;
+  const x = i => L + (W - L - R) * (n === 1 ? 1 : i / (n - 1)), y = v => T + (H - T - B) * (1 - (v - o.lo) / (o.hi - o.lo));
+  let g = (o.ref || []).map(r => `<line x1="${L}" x2="${W - R}" y1="${y(r)}" y2="${y(r)}" stroke="${r === .95 ? 'var(--gold)' : '#8a8a8a'}" stroke-opacity=".5" stroke-dasharray="3 5"/><text x="${L - 6}" y="${y(r) + 3.5}" text-anchor="end">${o.fmt(r)}</text>`).join('');
+  const last = P[n - 1];
+  g += `<path d="${P.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join('')}" fill="none" stroke="${o.col(last.v)}" stroke-width="2.2"/><circle cx="${x(n - 1)}" cy="${y(last.v)}" r="4.5" fill="${o.col(last.v)}"/>`;
+  g += `<text x="${L}" y="${H - 4}">${dayName(P[0].d)}</text><text x="${W - R}" y="${H - 4}" text-anchor="end">${dayName(last.d)}</text>`;
+  document.getElementById(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}</svg>`;
+  if (o.val) document.getElementById(o.val).innerHTML = `<span style="color:${o.col(last.v)}">${o.fmt(last.v)}</span><span class="ev">${n} refit${n === 1 ? '' : 's'}</span>`;
+}
+function drawMulti(id, rows, series, fmt) {
+  const pts = series.map(([k, c]) => ({c, v: rows.map((r, i) => [i, r[k]]).filter(p => p[1] != null)}));
+  const all = pts.flatMap(s => s.v.map(p => p[1]));
+  if (!all.length) return noData(id, 'Fills in after a few daily refits.');
+  const W = 600, H = 150, L = 40, R = 10, T = 10, B = 20, n = Math.max(rows.length, 1);
+  let lo = Math.min(...all), hi = Math.max(...all); if (hi - lo < 1e-6) { lo -= .5; hi += .5; } const pd = (hi - lo) * .1; lo -= pd; hi += pd;
+  const x = i => L + (W - L - R) * (n === 1 ? 1 : i / (n - 1)), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  let g = [hi - pd, (hi + lo) / 2, lo + pd].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2a2a2a"/><text x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end">${fmt(v)}</text>`).join('');
+  if (lo < 0 && hi > 0) g += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="#8a8a8a" stroke-dasharray="1.5 6"/>`;
+  pts.forEach(s => { if (!s.v.length) return; g += `<path d="${s.v.map((p, i) => `${i ? 'L' : 'M'}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('')}" fill="none" stroke="${s.c}" stroke-width="2"/><circle cx="${x(s.v[s.v.length - 1][0])}" cy="${y(s.v[s.v.length - 1][1])}" r="3.5" fill="${s.c}"/>`; });
+  if (rows.length && rows[0].date) g += `<text x="${L}" y="${H - 4}">${dayName(rows[0].date)}</text><text x="${W - R}" y="${H - 4}" text-anchor="end">${dayName(rows[rows.length - 1].date)}</text>`;
+  document.getElementById(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}</svg>`;
+}
+function drawCp(id, cps, sweet) {
+  const order = (D.checkpoints || []).filter(k => cps[k]);
+  if (!order.length) return noData(id, 'Needs closed calls at each time of day: fills in as 15-minute data builds up.');
+  const W = 600, H = 196, L = 40, R = 10, T = 14, B = 60, vals = order.map(k => cps[k].clv).filter(v => v != null);
+  const m = Math.max(.03, ...vals.map(Math.abs)) * 1.15, y = v => T + (H - T - B) * (1 - (v + m) / (2 * m));
+  const slot = (W - L - R) / order.length, bw = Math.min(40, slot * .6);
+  let g = [m * .66, 0, -m * .66].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#555' : '#2a2a2a'}"/><text x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end">${v === 0 ? '0%' : spct(v, 1)}</text>`).join('');
+  g += `<line x1="${L}" x2="${W - R}" y1="${y(-.0238)}" y2="${y(-.0238)}" stroke="#8a8a8a" stroke-dasharray="2 5"/>`;
+  g += `<text x="${L - 6}" y="${H - 31}" text-anchor="end">calls</text><text x="${L - 6}" y="${H - 6}" text-anchor="end" style="fill:var(--aqua)">→ us</text>`;
+  order.forEach((k, i) => {
+    const c = cps[k], v = c.clv, cx = L + slot * (i + .5);
+    if (v != null) {
+      const top = Math.min(y(0), y(v)), hh = Math.max(2, Math.abs(y(v) - y(0)));
+      const col = k === sweet ? 'var(--gold)' : v >= 0 ? 'var(--green)' : 'var(--red)';
+      g += `<rect x="${cx - bw / 2}" y="${top}" width="${bw}" height="${hh}" rx="4" fill="${col}" fill-opacity="${k === sweet ? 1 : .8}"/>`;
+      g += `<text x="${cx}" y="${v >= 0 ? top - 4 : top + hh + 11}" text-anchor="middle" style="fill:${col};font-weight:700">${spct(v, 1)}</text>`;
+    }
+    g += `<text x="${cx}" y="${H - 44}" text-anchor="middle">${cpShort(k)}</text><text x="${cx}" y="${H - 31}" text-anchor="middle">${c.n || 0}</text>`;
+    g += `<text x="${cx}" y="${H - 6}" text-anchor="middle" style="fill:var(--aqua)">${c.conv == null ? '—' : Math.round(c.conv * 100) + '%'}</text>`;
+  });
+  document.getElementById(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}">${g}</svg>`;
+}
+function drawWeights(id, w, F) {
+  if (!w) return noData(id, `No weights yet: the model starts after ${D.min_train} closed games.`);
+  const mx = Math.max(...w.map(Math.abs), .01);
+  document.getElementById(id).innerHTML = w.map((v, i) => {
+    const f = F[i] || {name: 'f' + i, desc: ''}, wd = Math.abs(v) / mx * 50;
+    return `<div class="wrow"><span class="nm">${f.name}</span><span class="bar"><i style="left:${v >= 0 ? 50 : 50 - wd}%;width:${wd}%;background:${v >= 0 ? 'var(--gold)' : 'var(--aqua)'}"></i><i style="left:50%;width:1px;background:#555"></i></span>
+      <span class="val ${v >= 0 ? 'gd' : ''}" style="${v < 0 ? 'color:var(--aqua)' : ''}">${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}</span><span class="ds">${f.desc}</span></div>`;
+  }).join('');
+}
+
+// ================= Data =================
+function renderData(m) {
+  let h = '<div style="height:8px"></div>';
+  D.sports.forEach(s => {
+    const c = D.coverage[s.key] || {}, r = (D.report || {})[s.key] || {};
+    h += `<div class="panel"><h3><span>${s.label}</span><span class="ctv" style="font-size:13px"><span class="${r.error ? 'down' : 'up'}">${r.error ? 'fetch error' : '● recording'}</span><span class="ev">${r.games ?? 0} games in window · ${r.moves ?? 0} moves this run</span></span></h3>
+      <div class="kpis" style="margin:6px 0 4px">
+        <div class="kpi"><div class="k">Games stored</div><div class="v">${(c.games || 0).toLocaleString()}</div><div class="s">since ${c.since ? dayName(c.since) : '—'} · ${(c.with_lines || 0).toLocaleString()} with lines</div></div>
+        <div class="kpi"><div class="k">15-min readings</div><div class="v">${(c.readings || 0).toLocaleString()}</div><div class="s">${(c.tracked || 0).toLocaleString()} games tracked live</div></div>
+        <div class="kpi"><div class="k">Closed & graded</div><div class="v">${(c.graded || 0).toLocaleString()}</div><div class="s">${(c.closed || 0).toLocaleString()} closing lines</div></div>
+        <div class="kpi"><div class="k">Market habits</div><div class="v" style="font-size:15px;line-height:1.5">${s.spread ? `Fav cover ${pct(c.fav_cover, 0)}<br>Home cover ${pct(c.home_cover, 0)}<br>` : ''}Overs ${pct(c.over, 0)}</div><div class="s">${s.spread ? `avg open→close move ${c.avg_spread_move ?? '—'} pts` : ''}</div></div>
+      </div>
+      <div class="dl">⬇ <a href="https://raw.githubusercontent.com/${REPO}/main/exports/${s.key}_games.csv" target="_blank">${s.label} games CSV</a> <span style="color:var(--muted);font-size:12px">· 15-min readings by month in exports/${s.key}/</span></div></div>`;
+  });
+  h += `<div class="legend2">Source: DraftKings lines via ESPN's public scoreboard, read every 15 minutes, 24/7. Games before this started were backfilled with DraftKings' open and close only. Exports refresh daily.</div>`;
+  m.innerHTML = h;
+}
+
+
+// ================= Fair line =================
+let FM = (() => { try { return localStorage.getItem('ck_fm') || 'spread'; } catch (e) { return 'spread'; } })();
+function renderFair(m) {
+  const sports = D.sports.filter(s => (D.fair || {})[s.key]);
+  if (!sports.find(s => s.key === MS)) MS = (sports[0] || D.sports[0]).key;
+  const fm = (D.fair || {})[MS] || {}, M = fm[FM] || {}, E = M.eval || {}, F = (D.fair_features || {})[FM] || [];
+  let h = `<div class="chips" style="margin-top:8px">${D.sports.map(s => `<button class="chip ${s.key === MS ? 'on' : ''}" data-s="${s.key}">${s.label}</button>`).join('')}</div>
+    <div class="chips">${['spread', 'total'].map(k => `<button class="chip ${k === FM ? 'on' : ''}" data-f="${k}">${k === 'spread' ? 'Spreads & ML' : 'Totals'}</button>`).join('')}</div>`;
+  const near = E.mae != null && E.mae_close != null ? E.mae - E.mae_close : null;
+  h += `<div class="panel"><h3><span>${lbl(MS)} fair ${FM === 'spread' ? 'spread' : 'total'}</span>
+      <span class="ctv"><span class="${near == null ? 'flat' : near <= 0 ? 'gd' : near < .5 ? 'up' : 'flat'}">${near == null ? '—' : (near > 0 ? '+' : '−') + Math.abs(near).toFixed(2)}</span><span class="ev">miss vs the close (pts)</span></span></h3>
+      <div class="sub2">Cukey's own number for every game. The closing line is the sharpest number in betting, so the test is how close Cukey gets to it on the final score. Within about half a point of the close = a sharp number; the gap between the two is what the movement model uses.</div>
+      <div class="kpis" style="margin:8px 0 0">
+        <div class="kpi"><div class="k">Cukey's miss</div><div class="v">${E.mae ?? '—'}</div><div class="s">avg pts off the final ${FM === 'spread' ? 'margin' : 'total'}</div></div>
+        <div class="kpi"><div class="k">Close's miss</div><div class="v">${E.mae_close ?? '—'}</div><div class="s">DraftKings close, same games</div></div>
+        <div class="kpi"><div class="k">Gap to market</div><div class="v">${E.gap ?? '—'}</div><div class="s">avg pts Cukey vs the close</div></div>
+        <div class="kpi"><div class="k">Learned from</div><div class="v">${(M.n || 0).toLocaleString()}</div><div class="s">finished games</div></div>
+      </div></div>`;
+  h += `<div class="panel"><h3>Accuracy over time</h3><div class="sub2"><span class="gd">Gold</span> = Cukey's average miss on the final, each refit. <span style="color:var(--muted)">Gray</span> = the closing line's. Gold closing in on gray = Cukey getting sharper.</div><div id="fc1"></div></div>`;
+  h += `<div class="panel"><h3>What a game is priced on</h3><div class="sub2">Points of ${FM === 'spread' ? 'home margin' : 'total'} per unit of each input, refit every morning. ${FM === 'spread' ? 'Moneylines come from the fair spread: win % = chance the margin lands above zero.' : ''}</div><div id="fw"></div></div>`;
+  m.innerHTML = h;
+  m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { MS = b.dataset.s; keep('ib_ms', MS); renderFair(m); });
+  m.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FM = b.dataset.f; keep('ck_fm', FM); renderFair(m); });
+  const hist = (D.history || []).filter(x => x.sport === MS && x.mkt === 'fair-' + FM).sort((a, b) => a.date.localeCompare(b.date));
+  drawMulti('fc1', hist, [['mae', 'var(--gold)'], ['mae_close', '#8a8a8e']], v => v.toFixed(2));
+  if (!M.weights) noData('fw', `Starts after 120 finished games with ratings (has ${M.n || 0}).`);
+  else drawWeights('fw', M.weights, F);
+}
+
+// ================= Teams =================
+let TS = 'eff';
+function renderTeams(m) {
+  if (!D.sports.find(s => s.key === MS)) MS = D.sports[0].key;
+  const rows = (D.teams || {})[MS] || [], hoops = MS === 'nba' || MS === 'ncaab', fb = MS === 'nfl' || MS === 'ncaaf';
+  const effName = hoops ? 'Adj. efficiency' : fb ? 'Yards/play' : 'Shots';
+  const key = {eff: r => r.adj_em ?? r.net, net: r => r.net, elo: r => r.elo, form: r => r.form}[TS];
+  const sorted = rows.slice().sort((a, b) => (key(b) ?? -1e9) - (key(a) ?? -1e9));
+  let h = `<div class="chips" style="margin-top:8px">${D.sports.map(s => `<button class="chip ${s.key === MS ? 'on' : ''}" data-s="${s.key}">${s.label}</button>`).join('')}</div>
+    <div class="chips">${[['eff', effName], ['net', 'Points'], ['elo', 'Elo'], ['form', 'Form']].map(([k, l]) => `<button class="chip ${k === TS ? 'on' : ''}" data-t2="${k}">${l}</button>`).join('')}</div>`;
+  h += `<div class="panel"><div class="sub2" style="margin-bottom:8px">${hoops ? '<b>AdjO / AdjD</b> = points scored / allowed per 100 possessions vs an average opponent (KenPom-style, from ESPN box scores). <b>EM</b> = the margin per 100. <b>Tempo</b> = possessions per game.' : fb ? '<b>Off / Def</b> = yards per play gained / allowed vs an average opponent.' : '<b>For / Agst</b> = shots for / against vs an average opponent.'} <b>Pts</b> = points rating (margin vs average). <b>Form</b> = how they've run vs their rating lately.</div>`;
+  if (!sorted.length) h += '<div class="empty">Fills in once games are graded.</div>';
+  else h += `<div style="overflow-x:auto;margin:0 -4px"><table class="blt tt"><tr><th class="l">#</th><th class="l">Team</th><th>${hoops ? 'AdjO' : fb ? 'Off' : 'For'}</th><th>${hoops ? 'AdjD' : fb ? 'Def' : 'Agst'}</th><th>${hoops ? 'EM' : 'Net'}</th>${hoops ? '<th>Tempo</th>' : ''}<th>Pts</th><th>Elo</th><th>Form</th></tr>` +
+    sorted.slice(0, 150).map((r, i) => `<tr><td class="l" style="color:var(--muted)">${i + 1}</td><td class="l bet">${logo(r.logo)}${r.abbr || r.name}<span class="tm2">${r.games} games</span></td>
+      <td>${r.adj_o != null ? r.adj_o.toFixed(hoops ? 1 : 2) : '—'}</td><td>${r.adj_d != null ? r.adj_d.toFixed(hoops ? 1 : 2) : '—'}</td>
+      <td class="${cls(r.adj_em)}">${r.adj_em != null ? sgnP(r.adj_em, hoops ? 1 : 2) : '—'}</td>${hoops ? `<td>${r.tempo ?? '—'}</td>` : ''}
+      <td class="${cls(r.net)}">${sgnP(r.net, 1)}</td><td class="gd">${r.elo}</td><td class="${cls(r.form)}">${sgnP(r.form, 1)}</td></tr>`).join('') + '</table></div>';
+  h += '</div>';
+  m.innerHTML = h;
+  m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { MS = b.dataset.s; keep('ib_ms', MS); renderTeams(m); });
+  m.querySelectorAll('[data-t2]').forEach(b => b.onclick = () => { TS = b.dataset.t2; renderTeams(m); });
+}
+
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.t; keep('ib_tab', TAB); render(); window.scrollTo(0, 0); });
+
+// ---- Model tab: the injury model ----
+let IJ_OPEN = new Set(['nba|inj']);
+function renderInjury(m) {
+  const M = D.model || {}, R = M.rules || {}, G = D.games || [], st = Object.entries(M.status || {});
+  const c = combined().filter(b => b.clv != null), clv = c.length ? c.reduce((a, b) => a + b.clv, 0) / c.length : null;
+  const f1 = x => x == null ? '—' : (+x).toFixed(1), pc = (x, d = 1) => x == null ? '—' : (x > 0 ? '+' : '') + (x * 100).toFixed(d) + '%';
+  const sc = s => /out|doubt/i.test(s) ? 'o' : /prob|off report/i.test(s) ? 'p' : '';
+  const ln = (x, ab) => x == null ? '—' : `${ab} ${fmtLine(x)}`;
+  const pl = (y, ab) => `<div class="ijp"><span><b style="color:var(--muted);font-size:11px">${ab}</b> ${y.name}<span class="ijs ${sc(y.status)}">${y.status}</span></span><span>${f1(y.value)} pts · ${Math.round(y.p * 100)}% out</span></div>`;
+  const games = G.map(x => { const ok = x.why === 'locked';
+    return `<div class="ijg"><div class="top"><b>${logo(x.away.logo)}${x.away.abbr}<span class="at" style="color:var(--muted)">@</span>${logo(x.home.logo)}${x.home.abbr}</b><span style="color:var(--muted);font-size:12px">${tm(x.start)}</span></div>
+      <div class="sub">Open ${ln(x.open[0], x.home.abbr)} · now ${fmtLine(x.cur[0])} · healthy ${x.healthy == null ? '—' : fmtLine(x.healthy)}${x.exp != null ? ` · exp CLV <span class="${x.exp >= (R.min_exp || .01) ? 'pos' : ''}">${pc(x.exp)}</span>` : ''}<br><span style="color:${ok ? 'var(--gold)' : 'var(--muted)'}">${ok ? '🔒 Locked' : x.why}</span></div>
+      ${x.listed.away.map(y => pl(y, x.away.abbr)).join('')}${x.listed.home.map(y => pl(y, x.home.abbr)).join('')}</div>`; }).join('');
+  const body = `
+    <div class="panel"><h3>Today's games</h3>${games || '<div class="empty">No NBA games with lines in the next 36 hours.</div>'}</div>
+    <div class="panel"><h3>Chance a listed player sits</h3><table class="ijt"><tr><th class="l">Status</th><th>Start</th><th>Recorded</th><th>Sat</th><th>Using</th></tr>
+      ${st.map(([k, v]) => `<tr><td class="l" style="text-transform:capitalize">${k}</td><td>${Math.round(v.prior * 100)}%</td><td>${v.n}</td><td>${v.n ? Math.round(v.out / v.n * 100) + '%' : '—'}</td><td style="color:var(--gold)">${Math.round(v.now * 100)}%</td></tr>`).join('')}</table>
+      <div class="ijn">Each status starts from a typical rate, counted as ${M.prior_w} players, and moves toward what actually happens as players are recorded.</div></div>
+    <div class="panel"><h3 style="display:flex;justify-content:space-between">Points per player value <span style="color:var(--gold)">K ${M.K}</span></h3>
+      <div class="ijk"><i style="width:${Math.min(100, (M.moves || 0) / (M.K_need || 30) * 100)}%"></i></div>
+      <div class="ijn" style="margin-top:0">${M.moves || 0}/${M.K_need} line moves recorded · started at ${M.K_prior}. A player's spread value = K × (minutes ÷ 48) × (Game Score per 36 − ${R.repl}) over his last 10 games; K is re-fit from how far lines move when a listed player is ruled out after the open.</div></div>
+    <div class="panel"><h3>Rules</h3><div class="ijn" style="margin-top:0;color:var(--text)">Opener still on the board (8 AM–midnight ET) · opener within <b>${R.normal}</b> pts of our healthy line · listed players worth ${R.min_value}+ pts · expected CLV = ${(R.slope * 100).toFixed(1)}% × Σ P(out) × value − vig ≥ <b>${pc(R.min_exp, 0)}</b> · bet against the team with the listed player(s).</div>
+      <div class="ijn">${M.boxed} box scores read · ${M.rated} teams rated from this season's closing lines.</div></div>
+    <div class="panel"><h3>Most valuable players</h3><table class="ijt"><tr><th class="l">Player</th><th>Min</th><th>GmSc/36</th><th>Value</th></tr>
+      ${(M.players || []).map(p => `<tr><td class="l">${p.name}</td><td>${f1(p.mins)}</td><td>${f1(p.gs36)}</td><td style="color:var(--gold)">${f1(p.value)}</td></tr>`).join('')}</table></div>`;
+  m.innerHTML = `<div style="height:8px"></div><details class="slot mdl" data-id="nba|inj" ${IJ_OPEN.has('nba|inj') ? 'open' : ''}>
+    <summary><span class="t mnm">NBA Injury Spreads</span><span class="mstk"><span class="mst active">Live</span>${(M.moves || 0) < (M.K_need || 30) ? '<span class="mst early">Learning</span>' : ''}</span><span class="s"></span>
+      <span class="mcf" style="color:${clv == null ? 'var(--muted)' : clv >= 0 ? 'var(--green)' : 'var(--red)'}">${clv == null ? '—' : pc(clv, 2)}</span><span class="chev">›</span></summary>
+    <div class="body">${body}</div></details>`;
+  const d = m.querySelector('details.mdl');
+  d.addEventListener('toggle', () => { if (d.open) IJ_OPEN.add('nba|inj'); else IJ_OPEN.delete('nba|inj'); });
+}
+
+// ---- Watchlist: the players behind each open bet, and what we get if they're ruled out ----
+function renderWatch(m) {
+  const W = D.watch || [], pc = (x, d = 1) => x == null ? '—' : (x > 0 ? '+' : '') + (x * 100).toFixed(d) + '%';
+  const OC = {out: ['Ruled out', 'var(--green)'], playing: ['Played', 'var(--red)'], cleared: ['Off report', 'var(--muted)'], waiting: ['Watching', 'var(--gold)']};
+  const sc = s => /out|doubt/i.test(s) ? 'o' : /prob|off report/i.test(s) ? 'p' : '';
+  const byBet = [...new Set(W.map(w => w.key))].map(k => W.filter(w => w.key === k));
+  const n = W.filter(w => w.outcome === 'waiting').length, hit = W.filter(w => w.outcome === 'out').length;
+  const best = byBet.reduce((a, ws) => a + Math.max(...ws.map(w => w.clv_out)), 0) / (byBet.length || 1);
+  const card = ws => { const w = ws[0], bt = w.bet_side === 'home' ? `${w.home} ${fmtLine(w.line)}` : `${w.away} ${fmtLine(-w.line)}`;
+    return `<div class="panel"><div class="ijg" style="padding-top:0"><div class="top"><b>${logo(w.away_logo)}${w.away}<span class="at" style="color:var(--muted)">@</span>${logo(w.home_logo)}${w.home}</b><span style="color:var(--muted);font-size:12px">${tm(w.start)}</span></div>
+      <div class="sub">Our bet <b style="color:var(--gold)">${bt} (${fmtOdds(w.price)})</b> · exp CLV ${pc(w.exp)} · live CLV <span class="${w.live_clv == null ? '' : w.live_clv >= 0 ? 'pos' : 'neg'}">${pc(w.live_clv, 2)}</span></div></div>
+      <table class="ijt wl"><colgroup><col style="width:40%"><col style="width:13%"><col style="width:15%"><col style="width:17%"><col style="width:15%"></colgroup><tr><th class="l">Watching</th><th>Chance out</th><th>Value</th><th>CLV if out</th><th>If he plays</th></tr>
+      ${ws.map(x => { const o = OC[x.outcome] || OC.waiting;
+        return `<tr><td class="l"><b style="color:var(--muted);font-size:11px">${x.team}</b> ${x.player}<span class="ijs ${sc(x.status)}">${x.status}</span><br><span style="font-size:11.5px;color:${o[1]}">${o[0]}${x.status !== x.status_lock ? ` · was ${x.status_lock} at lock` : ''}</span></td>
+          <td>${Math.round(x.p * 100)}%</td><td>${(+x.value).toFixed(1)} pts</td><td style="font-weight:700;color:var(--green)">${pc(x.clv_out)}</td><td style="color:var(--red)">${pc(x.clv_plays)}</td></tr>`; }).join('')}</table></div>`; };
+  m.innerHTML = `<div style="height:8px"></div>
+    <div class="panel"><h3 style="display:flex;justify-content:space-between;align-items:baseline">Watchlist <span style="color:var(--gold);font-size:13px">${n} watching · ${hit} ruled out</span></h3>
+      <div class="ijn" style="margin-top:0">The listed players our open bets are against. If one is ruled out, the line should move about his value toward us: <b style="color:var(--green)">CLV if out</b>. If he plays, the line should stay near the opener and we give up about the vig: <b style="color:var(--red)">if he plays</b>.${byBet.length ? ` Best case across open bets: <b style="color:var(--green)">${pc(best)}</b> average.` : ''}</div></div>
+    ${byBet.map(card).join('') || '<div class="panel"><div class="empty">No open bets, so no one to watch. Players show here as soon as a play locks.</div></div>'}`;
+}
+async function load() {
+  const d = await getJ();
+  if (!d) { document.getElementById('main').innerHTML = '<div class="err">Couldn\'t load Bet Slip. Pull to refresh.</div>'; return; }
+  D_ = d; D = d;
+  render();
+}
+load();
+setInterval(load, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+
 </script>
 </body>
 </html>
