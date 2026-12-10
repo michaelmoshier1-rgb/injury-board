@@ -1316,7 +1316,7 @@ function renderTeams(m) {
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.t; keep('ib_tab', TAB); render(); window.scrollTo(0, 0); });
 
 // ---- Model tab: the injury model, one panel per sport ----
-let IJ_OPEN = new Set(['nba']);
+let IJ_OPEN = new Set();
 function renderInjury(m) {
   const RU = D.rules || {}, MS = D.models || {};
   const f1 = x => x == null ? '—' : (+x).toFixed(1), pc = (x, d = 1) => x == null ? '—' : (x > 0 ? '+' : '') + (x * 100).toFixed(d) + '%';
