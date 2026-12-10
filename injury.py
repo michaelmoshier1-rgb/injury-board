@@ -1,4 +1,12 @@
-"""Injury Board (NBA + NFL): bet against teams whose listed players the opening line is pricing as if they'll play.
+"""Injury Board (NBA, NFL, NCAAB, WNBA, NHL): bet against teams whose listed players the opening line is pricing as if they'll play.
+
+  NCAAB  players valued like the NBA (40-minute games). Injury lists: ESPN's feed when it has them, plus the power
+         conferences' availability reports (night-before lists) once conference play starts -- see conference_reports().
+  WNBA   same as the NBA. Runs May-October; team ratings come from the board's own closing lines.
+  NHL    moneylines. The "listed player" is a team's #1 goalie when ESPN shows him as the probable starter but not yet
+         Confirmed: if the backup starts instead, the line moves toward the other team. Value = win-probability swing
+         from #1 to backup (save percentages from box scores), chance of a backup start from his status, higher on the
+         second night of a back-to-back.
 
 Every 15 minutes (GitHub Actions):
   1. Games, lines and injury reports from ESPN (DraftKings lines).
@@ -45,7 +53,22 @@ SPORTS = {
                 prior={"questionable": 0.35, "day-to-day": 0.30, "game-time decision": 0.40, "doubtful": 0.75}, lookahead=False, min_games=50),
     "nfl": dict(label="NFL", path="football/nfl", season="2026-09-01", ahead_days=7, horizon_h=24 * 8, slope=0.030, K0=1.0, K_lo=0.4, K_hi=2.0,
                 prior={"questionable": 0.30, "doubtful": 0.85}, lookahead=True, min_games=40),
+    "ncaab": dict(label="NCAAB", path="basketball/mens-college-basketball", season="2026-11-01", ahead_days=1, horizon_h=36, slope=0.032,
+                  K0=0.40, K_lo=0.15, K_hi=1.2, mins=40, prior={"questionable": 0.35, "game-time decision": 0.40, "doubtful": 0.75, "probable": 0.08},
+                  lookahead=False, min_games=300),
+    "wnba": dict(label="WNBA", path="basketball/wnba", season="2027-05-01", ahead_days=1, horizon_h=36, slope=0.033, K0=0.40, K_lo=0.15, K_hi=1.2,
+                 mins=40, prior={"questionable": 0.35, "day-to-day": 0.30, "game-time decision": 0.40, "doubtful": 0.75}, lookahead=False, min_games=40),
+    "nhl": dict(label="NHL", path="hockey/nhl", season="2026-10-01", ahead_days=1, horizon_h=36, slope=1.0, K0=0.6, K_lo=0.2, K_hi=1.5,
+                mkt="ml", kind="hockey", normal=0.03, min_value=0.02, unit="win%",
+                prior={"expected": 0.12, "likely": 0.20, "projected": 0.20, "unconfirmed": 0.25}, b2b=0.25, lookahead=False, min_games=150),
 }
+for _k, _s in SPORTS.items():
+    _s.setdefault("kind", "football" if _k == "nfl" else "basketball")
+    _s.setdefault("mkt", "spread")
+    _s.setdefault("mins", 48)
+    _s.setdefault("normal", 1.5)
+    _s.setdefault("min_value", 1.0)
+    _s.setdefault("unit", "pts")
 PRIOR_W = 20             # P(out) prior is worth this many recorded players
 K_W = 30                 # K prior is worth this many recorded line moves
 NORMAL = 1.5             # opener within this many points of our healthy line = "priced as if he plays"
@@ -144,13 +167,22 @@ def scoreboard(sp, day):
         team = lambda x: dict(id=str(dget(x, "team", "id")), abbr=dget(x, "team", "abbreviation"), name=dget(x, "team", "displayName"),
                               logo=dget(x, "team", "logo") or "")
         o = next((x for x in c.get("odds") or [] if "draft" in str(dget(x, "provider", "name") or "").lower()), (c.get("odds") or [None])[0]) or {}
-        line = lambda when: [num(dget(o, "pointSpread", "home", when, "line")), num(dget(o, "pointSpread", "home", when, "odds")),
-                             num(dget(o, "pointSpread", "away", when, "odds"))]
+        if SPORTS[sp]["mkt"] == "ml":                 # moneyline: the "line" is always 0, the prices carry it
+            line = lambda when: [0.0, num(dget(o, "moneyline", "home", when, "odds")), num(dget(o, "moneyline", "away", when, "odds"))]
+        else:
+            line = lambda when: [num(dget(o, "pointSpread", "home", when, "line")), num(dget(o, "pointSpread", "home", when, "odds")),
+                                 num(dget(o, "pointSpread", "away", when, "odds"))]
+        probs = {}
+        for side, X in (("home", H), ("away", A)):
+            for pb in X.get("probables") or []:
+                if "goalie" in str(pb.get("name") or "").lower() and dget(pb, "athlete", "id"):
+                    probs[side] = dict(id=str(dget(pb, "athlete", "id")), name=dget(pb, "athlete", "displayName") or "",
+                                       status=str(dget(pb, "status", "name") or "Expected"))
         cur, opn = line("close"), line("open")
         out.append(dict(id=str(ev["id"]), start=datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).astimezone(ET).isoformat(timespec="minutes"),
                         state="final" if st.get("completed") else ("live" if st.get("state") == "in" else "pre"),
                         home=team(H), away=team(A), tv=next((b["names"][0] for b in c.get("broadcasts") or [] if b.get("names")), None),
-                        neutral=bool(c.get("neutralSite")),
+                        neutral=bool(c.get("neutralSite")), probables=probs,
                         cur=cur if cur[0] is not None and cur[1] and cur[2] else None,
                         open=opn if opn[0] is not None and opn[1] and opn[2] else None,
                         score=[num(H.get("score")), num(A.get("score"))] if st.get("completed") else None))
@@ -177,7 +209,8 @@ def _pair(v, sep):
 
 
 def box(sp, gid):
-    """{team_id: {aid: [name, stats...]}}.  NBA stats: [minutes, game score] (didn't play: [0, 0]).
+    """{team_id: {aid: [name, stats...]}}.  Basketball: [minutes, game score] (didn't play: [0, 0]).
+    NHL goalies: [shots against, goals against, minutes].
     NFL stats: [dropbacks, net pass value, scrimmage value] for every player in the box score (all zeros = defense or special teams)."""
     sm = get(API.format(path=SPORTS[sp]["path"]) + f"/summary?event={gid}")
     out = {}
@@ -193,7 +226,13 @@ def box(sp, gid):
                 v = dict(zip(keys, a.get("stats") or []))
                 nm = dget(a, "athlete", "displayName") or ""
                 f = lambda k: num(v.get(k)) or 0.0
-                if sp == "nba":
+                if SPORTS[sp]["kind"] == "hockey":
+                    if nmc == "goalies":
+                        toi = str(v.get("timeOnIce") or "0:00").split(":")
+                        mins = (num(toi[0]) or 0.0) + (num(toi[1]) or 0.0) / 60 if len(toi) > 1 else (num(toi[0]) or 0.0)
+                        T[aid] = [nm, f("shotsAgainst"), f("goalsAgainst"), round(mins, 1)]
+                    continue
+                if SPORTS[sp]["kind"] == "basketball":
                     if a.get("didNotPlay") or not v:
                         T[aid] = [nm, 0.0, 0.0]
                         continue
@@ -224,13 +263,22 @@ def player_values(sp, players, K):
     for key, p in players.items():
         if not key.startswith(sp + ":"):
             continue
-        if sp == "nba":
+        kind = SPORTS[sp]["kind"]
+        if kind == "hockey":
+            starts = [g for g in sorted(p["g"], reverse=True) if g[3] >= 40][:15]
+            if len(starts) < 3:
+                continue
+            sa, ga = sum(g[1] for g in starts), sum(g[2] for g in starts)
+            svp = (sa - ga + 0.900 * 300) / (sa + 300)        # shrunk toward a league-average .900 over 300 shots
+            out[key] = dict(value=0.0, a=round(svp, 3), b=len(starts), name=p["n"], team=p["t"], svp=svp, last=starts[0][0])
+        elif kind == "basketball":
             apps = [g for g in sorted(p["g"], reverse=True) if g[1] > 0][:10]
             if len(apps) < 3:
                 continue
             mins = sum(g[1] for g in apps)
             mavg, gs36 = mins / len(apps), (sum(g[2] for g in apps) / mins * 36 if mins else 0.0)
-            out[key] = dict(value=round(K * (mavg / 48) * max(0.0, gs36 - 10.0), 2), a=round(mavg, 1), b=round(gs36, 1), name=p["n"], team=p["t"])
+            out[key] = dict(value=round(K * (mavg / SPORTS[sp]["mins"]) * max(0.0, gs36 - 10.0), 2), a=round(mavg, 1), b=round(gs36, 1),
+                            name=p["n"], team=p["t"])
         else:
             apps = sorted(p["g"], reverse=True)[:4]
             if len(apps) < 2:
@@ -247,11 +295,23 @@ def player_values(sp, players, K):
     return out
 
 
-def market_ratings(sp, cukey_games, before):
-    """Team ratings from this season's closing spreads: home margin the line implies = r_home - r_away + hfa."""
-    S = SPORTS[sp]
-    rows = [g for g in cukey_games if S["season"] <= g["start"] < before and (g.get("close") or {}).get("spread")
-            and g["close"]["spread"][0] is not None]
+def market_ratings(sp, cukey_games, before, own=()):
+    """Team ratings from this season's closing lines (Cukey's, else the board's own last line before tip).
+    Spreads: home margin = r_home - r_away + hfa.  Moneylines: log-odds of the home team's no-vig win chance."""
+    S, ml = SPORTS[sp], SPORTS[sp]["mkt"] == "ml"
+    def target(g):
+        c = (g.get("close") or {}).get("ml" if ml else "spread")
+        if not c:
+            return None
+        if ml:
+            if not c[0] or not c[1]:
+                return None
+            q = prob(c[0]) / (prob(c[0]) + prob(c[1]))
+            return math.log(q / (1 - q))
+        return -c[0] if c[0] is not None else None
+    rows = [g for g in cukey_games if S["season"] <= g["start"] < before and target(g) is not None]
+    if len(rows) < S["min_games"]:
+        rows = [g for g in own if S["season"] <= g["start"] < before and target(g) is not None]
     teams = sorted({t for g in rows for t in (g["home"]["id"], g["away"]["id"])})
     if len(rows) < S["min_games"]:
         return {}, 0.0
@@ -262,7 +322,7 @@ def market_ratings(sp, cukey_games, before):
     for k, g in enumerate(rows):
         X[k, ix[g["home"]["id"]]], X[k, ix[g["away"]["id"]]] = 1, -1
         X[k, n] = 0.0 if g.get("neutral") else 1.0
-        y[k] = -g["close"]["spread"][0]
+        y[k] = target(g)
     for i in range(n):
         X[len(rows) + i, i] = 1.0
     sol = np.linalg.lstsq(X, y, rcond=None)[0]
@@ -316,6 +376,53 @@ def opener_of(sp, g, sched):
     return ok[0][1:], None
 
 
+def strength(sp, snap):
+    """How strong the line makes the home team: minus the home spread, or the home team's no-vig win chance."""
+    if SPORTS[sp]["mkt"] == "ml":
+        return prob(snap[2]) / (prob(snap[2]) + prob(snap[3]))
+    return -snap[1]
+
+
+def goalie_watch(sp, S, games, vals, sched, stamp, K):
+    """NHL: list a team's #1 goalie when ESPN has him as the probable starter but not Confirmed. If someone else becomes
+    the probable starter, the #1 is marked Out (that's the line move we're betting on)."""
+    by_team = {}
+    for key, v in vals.items():
+        by_team.setdefault(v["team"], []).append((key.split(":", 1)[1], v))
+    for g in games.values():
+        if g.get("sport") != sp or g.get("state") != "pre":
+            continue
+        day = g["start"][:10]
+        prev_day = (datetime.fromisoformat(g["start"]) - timedelta(days=1)).strftime("%Y-%m-%d")
+        for side in ("home", "away"):
+            tid = g[side]["id"]
+            gl = sorted(by_team.get(tid, []), key=lambda x: (-x[1]["b"], x[1]["last"]), reverse=False)
+            gl = sorted(gl, key=lambda x: (x[1]["b"], x[1]["last"]), reverse=True)
+            if not gl:
+                continue
+            top_id, top = gl[0]
+            back_svp = gl[1][1]["svp"] if len(gl) > 1 else 0.895
+            value = round(max(0.0, K * (top["svp"] - back_svp) * 28 * 0.15), 4)   # win-chance swing: save% gap x shots x win chance per goal
+            b2b = any(x["start"][:10] == prev_day and tid in (x["home"]["id"], x["away"]["id"]) for x in sched)
+            pr = (g.get("probables") or {}).get(side)
+            e = g["inj"].get(top_id)
+            if pr and pr["id"] == top_id:
+                st = f"{pr['status']} starter"
+                e = g["inj"].setdefault(top_id, dict(side=side, name=top["name"], pos="G", note="", hist=[]))
+                e.update(v=value, b2b=b2b, backup=gl[1][1]["name"] if len(gl) > 1 else "backup")
+                if not e["hist"] or e["hist"][-1][1] != st:
+                    e["hist"].append([stamp, st])
+            elif pr and e and e["hist"] and not e["hist"][-1][1].startswith("Out"):
+                e["hist"].append([stamp, f"Out ({pr['name']} starting)"])
+
+
+def conference_reports(sp):
+    """NCAAB: the power conferences' availability reports, {team_id: [dict(id, name, pos, status, note)]}.
+    The reports start with conference play (late December / January). Readers go here once their published format
+    can be checked against a real report; until then this returns nothing and NCAAB lists come from ESPN's feed only."""
+    return {}
+
+
 def clv_of(b, c):
     """Our side's no-vig win chance at line c (moved by the sport's slope per point from the locked number) minus what our price paid."""
     if not c or c[0] is None or not c[1] or not c[2]:
@@ -349,7 +456,7 @@ def intraday(bets, now):
 
 def migrate(games, players, bets, learn):
     """Files from the NBA-only version: tag everything NBA and key it by sport."""
-    pre = lambda k: k if k.startswith(("nba:", "nfl:")) else f"nba:{k}"
+    pre = lambda k: k if k.split(":", 1)[0] in SPORTS else f"nba:{k}"
     games = {pre(k): dict(g, sport=g.get("sport", "nba")) for k, g in games.items()}
     players = {pre(k): p for k, p in players.items()}
     bets = {pre(k): dict(b, key=pre(k), sport=b.get("sport", "nba")) for k, b in bets.items()}
@@ -399,6 +506,7 @@ def run():
 
 
 def run_sport(sp, S, now, stamp, games, players, bets, learn):
+    ml = S["mkt"] == "ml"
     cdir = os.path.join(CUKEY, "data", "games", sp)
     cukey = {}
     for f in sorted(os.listdir(cdir)) if os.path.isdir(cdir) else []:
@@ -431,12 +539,19 @@ def run_sport(sp, S, now, stamp, games, players, bets, learn):
                         p["g"] = sorted(p["g"])[-30:]
             done.add(gid)
             if gid in mine:
-                mine[gid]["played"] = {aid: (row[1] if sp == "nba" else 1) for ps in bx.values() for aid, row in ps.items()}
+                col = {"basketball": 1, "hockey": 3}.get(S["kind"])
+                mine[gid]["played"] = {aid: (row[col] if col else 1) for ps in bx.values() for aid, row in ps.items()}
     learn["boxed"][sp] = sorted(done)
 
     K = k_value(learn, sp)
     vals = player_values(sp, players, K)
-    ratings, hfa = market_ratings(sp, list(cukey.values()), now.isoformat())
+    own = []                                              # the board's own last line before tip, for sports Cukey doesn't track
+    for g in games.values():
+        if g.get("sport") == sp and g.get("state") == "final" and g.get("snaps"):
+            c = g["snaps"][-1]
+            own.append(dict(start=g["start"], home=g["home"], away=g["away"], neutral=g.get("neutral"),
+                            close={"ml": [c[2], c[3]]} if S["mkt"] == "ml" else {"spread": [c[1], c[2], c[3]]}))
+    ratings, hfa = market_ratings(sp, list(cukey.values()), now.isoformat(), own)
 
     # 2. lines and injury reports for the games ahead
     for i in range(S["ahead_days"] + 1):
@@ -446,7 +561,7 @@ def run_sport(sp, S, now, stamp, games, players, bets, learn):
                 g = games.setdefault(f"{sp}:{e['id']}", dict(id=e["id"], sport=sp, snaps=[], inj={}))
                 if e["open"] and not g.get("open"):
                     g["open"] = e["open"]
-                for k in ("start", "state", "home", "away", "tv", "score", "neutral"):
+                for k in ("start", "state", "home", "away", "tv", "score", "neutral", "probables"):
                     if e.get(k) is not None:
                         g[k] = e[k]
                 if e["cur"] and e["state"] == "pre" and (not g["snaps"] or g["snaps"][-1][1:] != e["cur"]):
@@ -460,11 +575,23 @@ def run_sport(sp, S, now, stamp, games, players, bets, learn):
             extra = [[s[0]] + list(s[1:4]) for s in cukey[g["id"]].get("snaps") or [] if len(s) >= 4 and s[1] is not None and s[0] not in mine_t]
             if extra:
                 g["snaps"] = sorted(g["snaps"] + extra)
-    try:
-        rep = injuries(sp)
-    except Exception as ex:
-        print(sp, "injuries failed", ex)
+    sched = [dict(id=g["id"], start=g["start"], home=g["home"], away=g["away"], done=bool(g.get("result"))) for g in cukey.values() if g.get("start")]
+    sched += [dict(id=g["id"], start=g["start"], home=g["home"], away=g["away"], done=g.get("state") == "final")
+              for g in games.values() if g.get("sport") == sp and g.get("start") and g["id"] not in cukey]
+    if S["kind"] == "hockey":
+        goalie_watch(sp, S, games, vals, sched, stamp, K)
         rep = None
+    else:
+        try:
+            rep = injuries(sp)
+        except Exception as ex:
+            print(sp, "injuries failed", ex)
+            rep = None
+        if sp == "ncaab":
+            for tid, lst in conference_reports(sp).items():
+                have = {r["id"] for r in (rep or {}).get(tid, [])}
+                rep = rep or {}
+                rep.setdefault(tid, []).extend(r for r in lst if r["id"] not in have)
     for g in games.values():
         if g.get("sport") != sp or g.get("state") != "pre" or rep is None:
             continue
@@ -479,9 +606,6 @@ def run_sport(sp, S, now, stamp, games, players, bets, learn):
                     e["hist"].append([stamp, "off report"])
 
     # 3. score each upcoming game; lock openers that qualify
-    sched = [dict(id=g["id"], start=g["start"], home=g["home"], away=g["away"], done=bool(g.get("result"))) for g in cukey.values() if g.get("start")]
-    sched += [dict(id=g["id"], start=g["start"], home=g["home"], away=g["away"], done=g.get("state") == "final")
-              for g in games.values() if g.get("sport") == sp and g.get("start") and g["id"] not in cukey]
     view = []
     for g in sorted((g for g in games.values() if g.get("sport") == sp), key=lambda g: g.get("start", "")):
         if g.get("state") != "pre" or not g.get("snaps"):
@@ -493,31 +617,41 @@ def run_sport(sp, S, now, stamp, games, players, bets, learn):
         opn, la = opener_of(sp, g, sched)
         h, a = g["home"]["id"], g["away"]["id"]
         healthy = ratings[h] - ratings[a] + (0.0 if g.get("neutral") else hfa) if h in ratings and a in ratings else None
+        ml = S["mkt"] == "ml"
         sides = {"home": [], "away": []}
         out_adj = 0.0
         for aid, e in g["inj"].items():
             st = e["hist"][-1][1] if e["hist"] else ""
-            v = vals.get(f"{sp}:{aid}")
+            if ml and e.get("v") is None:
+                continue
+            v = dict(value=e["v"]) if ml else vals.get(f"{sp}:{aid}")
             if not v:
                 continue
             recent = sorted(players.get(f"{sp}:{aid}", {}).get("g", []), reverse=True)[:3]
-            if "out" in st.lower() and any((x[1] > 0 if sp == "nba" else True) for x in recent):
+            if not ml and "out" in st.lower() and any((x[1] > 0 if S["kind"] == "basketball" else True) for x in recent):
                 out_adj += v["value"] * (1 if e["side"] == "home" else -1)
             po, bucket = p_out(learn, sp, st)
-            if po is None or v["value"] < MIN_VALUE:
+            if po is None or v["value"] < S["min_value"]:
                 continue
-            sides[e["side"]].append(dict(id=aid, name=e["name"], pos=e.get("pos"), status=st, bucket=bucket, value=v["value"], p=round(po, 3)))
+            if ml and e.get("b2b"):
+                po = min(0.9, po + S["b2b"])
+            sides[e["side"]].append(dict(id=aid, name=e["name"], pos=e.get("pos"), status=st, bucket=bucket, value=v["value"], p=round(po, 3),
+                                         b2b=bool(e.get("b2b"))))
         if healthy is not None:
-            healthy -= out_adj
+            if ml:
+                healthy = 1 / (1 + math.exp(-healthy))          # home win chance, everyone normal
+            else:
+                healthy -= out_adj
         net = sum(x["p"] * x["value"] for x in sides["home"]) - sum(x["p"] * x["value"] for x in sides["away"])
         row = dict(id=g["id"], sport=sp, start=g["start"], home=g["home"], away=g["away"], tv=g.get("tv"), open=opn, cur=cur,
-                   healthy=round(-healthy, 1) if healthy is not None else None, listed=sides, ev=round(net, 2), why="", play=None, exp=None)
+                   healthy=(round(healthy, 3) if ml else round(-healthy, 1)) if healthy is not None else None, mkt=S["mkt"], listed=sides, ev=round(net, 2), why="", play=None, exp=None)
         locked = next((k for k in (f"{sp}:{g['id']}|home", f"{sp}:{g['id']}|away") if k in bets), None)
         if locked:
             b = bets[locked]
             row.update(why="locked", exp=b.get("exp"), play=dict(side=b["side"], team=b[b["side"]], line=b["line"] if b["side"] == "home" else -b["line"], price=b["price"]))
-        elif abs(net) < 0.01:
-            row["why"] = "no listed player worth 1+ pts"
+        elif abs(net) < 0.001:
+            row["why"] = (("both teams' #1 goalies equally unconfirmed" if sides["home"] and sides["away"] else "no unconfirmed #1 goalie")
+                          if ml else "no listed player worth 1+ pts")
         else:
             bet_home = net < 0                                  # bet against the side losing value
             price = cur[1] if bet_home else cur[2]
@@ -532,7 +666,10 @@ def run_sport(sp, S, now, stamp, games, players, bets, learn):
                 row["why"] = "no opener yet"
             elif healthy is None:
                 row["why"] = "no healthy line yet"
-            elif abs(-opn[0] - healthy) > NORMAL:
+            elif ml and abs(prob(opn[1]) / (prob(opn[1]) + prob(opn[2])) - healthy) > S["normal"]:
+                row["why"] = (f"opener {abs(prob(opn[1]) / (prob(opn[1]) + prob(opn[2])) - healthy) * 100:.1f}% win chance from our healthy line: "
+                              "the book is already pricing a backup")
+            elif not ml and abs(-opn[0] - healthy) > S["normal"]:
                 row["why"] = f"opener {abs(-opn[0] - healthy):.1f} pts from our healthy line: the book is already pricing the injury"
             elif exp < MIN_EXP:
                 row["why"] = f"expected CLV {exp * 100:+.1f}%: under +1%"
@@ -543,7 +680,7 @@ def run_sport(sp, S, now, stamp, games, players, bets, learn):
             else:
                 key = f"{sp}:{g['id']}|{'home' if bet_home else 'away'}"
                 listed = sides["away" if bet_home else "home"]
-                bets[key] = dict(key=key, sport=sp, gid=g["id"], mkt="spread", side="home" if bet_home else "away", line=cur[0], price=price,
+                bets[key] = dict(key=key, sport=sp, gid=g["id"], mkt=S["mkt"], side="home" if bet_home else "away", line=cur[0], price=price,
                                  cur=cur, edge=round(exp, 4), min_clv=MIN_EXP, exp=round(exp, 4), healthy=row["healthy"], vig=round(vig, 4),
                                  start=g["start"], date=g["start"][:10], game=f"{g['away']['abbr']} @ {g['home']['abbr']}",
                                  away=g["away"]["abbr"], home=g["home"]["abbr"], away_logo=g["away"]["logo"], home_logo=g["home"]["logo"],
@@ -558,7 +695,10 @@ def run_sport(sp, S, now, stamp, games, players, bets, learn):
         n, o = learn["status"][sp].get(k, [0, 0])
         status[k] = dict(prior=v, n=n, out=o, now=round((v * PRIOR_W + o) / (PRIOR_W + n), 3))
     top = sorted(vals.values(), key=lambda x: -x["value"])[:40]
+    if ml:
+        top = sorted(vals.values(), key=lambda x: -x["a"])[:40]
     md = dict(label=S["label"], K=round(K, 3), K_prior=S["K0"], moves=len(learn["moves"][sp]), status=status, slope=S["slope"],
+              unit=S["unit"], mkt=S["mkt"], kind=S["kind"], normal=S["normal"], min_value=S["min_value"], b2b=S.get("b2b"),
               players=top, boxed=len(done), rated=len(ratings), lookahead=S["lookahead"])
     return view, md
 
@@ -599,15 +739,15 @@ def learn_from(games, players, bets, learn, stamp):
             po, bucket = p_out(learn, sp, first or "")
             if bucket:
                 n, o = learn["status"][sp].get(bucket, [0, 0])
-                sat = (g["played"].get(aid) or 0) <= 0
+                sat = (g["played"].get(aid) or 0) < (40 if SPORTS[sp]["kind"] == "hockey" else 0.01)
                 learn["status"][sp][bucket] = [n + 1, o + (1 if sat else 0)]
             ruled = [t for t, s in e["hist"] if "out" in s.lower()]
-            v = vals.get(f"{sp}:{aid}")
-            if bucket and ruled and g.get("snaps") and v and K:
+            v = dict(value=e["v"]) if e.get("v") is not None else vals.get(f"{sp}:{aid}")
+            if bucket and ruled and g.get("snaps") and v and v["value"] and K:
                 before = [s for s in g["snaps"] if s[0] < ruled[0]]
                 if before:
-                    mv = (g["snaps"][-1][1] - before[-1][1]) * (1 if e["side"] == "home" else -1)
-                    learn["moves"][sp].append([round(v["value"] / K, 3), round(mv, 2)])
+                    mv = (strength(sp, before[-1]) - strength(sp, g["snaps"][-1])) * (1 if e["side"] == "home" else -1)
+                    learn["moves"][sp].append([round(v["value"] / K, 4), round(mv, 4)])
         g["learned"] = stamp
 
 
@@ -639,7 +779,11 @@ def notify(b):
         return
     who = ", ".join(f"{p[0]} {p[1][:1]} ({p[2]:.1f} pts, {p[3] * 100:.0f}% out)" for p in b["players"][:3])
     team, ln = (b["home"], b["line"]) if b["side"] == "home" else (b["away"], -b["line"])
-    body = f"{team} {ln:+g} ({b['price']:+g}) · {b['units']:g}u\n{who}"
+    unit = "% win" if b.get("mkt") == "ml" else " pts"
+    who = ", ".join(f"{p[0]} {p[1]} ({p[2] * 100:.1f}% win, {p[3] * 100:.0f}% backup)" if b.get("mkt") == "ml" else
+                    f"{p[0]} {p[1][:1]} ({p[2]:.1f} pts, {p[3] * 100:.0f}% out)" for p in b["players"][:3])
+    bet = f"{team} ML ({b['price']:+g})" if b.get("mkt") == "ml" else f"{team} {ln:+g} ({b['price']:+g})"
+    body = f"{bet} · {b['units']:g}u\n{who}"
     req = urllib.request.Request(f"https://ntfy.sh/{TOPIC}", data=body.encode(), method="POST",
                                  headers={"Title": f"{SPORTS[b['sport']]['label']} - Injury play", "Tags": "ambulance", "Click": PAGE})
     try:
