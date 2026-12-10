@@ -360,7 +360,11 @@ def run():
         net = ev["home"] - ev["away"]                          # + = the home team is the one likely to lose a player
         row = dict(id=g["id"], start=g["start"], home=g["home"], away=g["away"], tv=g.get("tv"), open=opn, cur=cur,
                    healthy=round(-healthy, 1) if healthy is not None else None, listed=sides, ev=round(net, 2), why="", play=None)
-        if abs(net) < 0.01:
+        locked = next((k for k in (f"{g['id']}|home", f"{g['id']}|away") if k in bets), None)
+        if locked:
+            b = bets[locked]
+            row.update(why="locked", exp=b.get("exp"), play=dict(side=b["side"], team=b[b["side"]], line=b["line"] if b["side"] == "home" else -b["line"], price=b["price"]))
+        elif abs(net) < 0.01:
             row["why"] = "no listed player worth 1+ pts"
         else:
             bet_home = net < 0                                  # bet against the side losing value
@@ -388,31 +392,54 @@ def run():
                 row["why"] = "locked"
             else:
                 listed = sides["away" if bet_home else "home"]
-                bets[key] = dict(key=key, gid=g["id"], side="home" if bet_home else "away", team=row["play"]["team"],
-                                 game=f"{g['away']['abbr']} @ {g['home']['abbr']}", start=g["start"], date=g["start"][:10],
-                                 line=row["play"]["line"], price=price, cur=cur, locked_at=stamp, exp=round(exp, 4), units=UNIT,
-                                 players=[[x["name"], x["status"], x["value"], x["p"]] for x in listed],
-                                 away_logo=g["away"]["logo"], home_logo=g["home"]["logo"], clv=None, result="pending", profit=None)
+                bets[key] = dict(key=key, sport="nba", gid=g["id"], mkt="spread", side="home" if bet_home else "away", line=cur[0], price=price,
+                                 cur=cur, edge=round(exp, 4), min_clv=MIN_EXP, exp=round(exp, 4), healthy=row["healthy"],
+                                 start=g["start"], date=g["start"][:10], game=f"{g['away']['abbr']} @ {g['home']['abbr']}",
+                                 away=g["away"]["abbr"], home=g["home"]["abbr"], away_logo=g["away"]["logo"], home_logo=g["home"]["logo"],
+                                 tv=g.get("tv"), units=UNIT, locked_at=stamp, vig=round(vig, 4), players=[[x["name"], x["status"], x["value"], x["p"], x["id"]] for x in listed],
+                                 clv=None, live_clv=None, close_final=False, close=None, result="pending", profit=None, graded_at=None)
                 row["why"] = "locked"
                 notify(bets[key])
         view.append(row)
 
-    # 4. grade: CLV at the last line before tip, result at the final; learn from what happened
+    # 4. grade: live CLV against the current line every run; final CLV at the last line before tip; result at the final
     for b in bets.values():
         g = games.get(b["gid"]) or {}
-        if b.get("clv") is None and g.get("snaps") and datetime.fromisoformat(g["start"]) <= now:
-            c = g["snaps"][-1][1:]
-            q = prob(c[1]) / (prob(c[1]) + prob(c[2]))
-            q = q if b["side"] == "home" else 1 - q
-            close_ours = c[0] if b["side"] == "home" else -c[0]
-            b["close"] = close_ours
-            b["clv"] = round(q + (b["line"] - close_ours) * SLOPE - prob(b["price"]), 4)
+        if g.get("tv") and not b.get("tv"):
+            b["tv"] = g["tv"]
+        if not b["close_final"] and g.get("snaps"):
+            c = clv_of(b, g["snaps"][-1][1:])
+            if datetime.fromisoformat(g["start"]) <= now or g.get("state") in ("live", "final"):
+                b.update(clv=c, close=g["snaps"][-1][1], close_final=True)
+            else:
+                b["live_clv"] = c
         if b["result"] == "pending" and g.get("state") == "final" and g.get("score"):
             hs, as_ = g["score"]
-            m = (hs - as_) if b["side"] == "home" else (as_ - hs)
-            cov = m + b["line"]
-            b["result"] = "win" if cov > 0 else ("push" if cov == 0 else "loss")
-            b["profit"] = round(b["units"] * (dec(b["price"]) - 1), 3) if b["result"] == "win" else (0.0 if b["result"] == "push" else -b["units"])
+            v = (hs - as_) + b["line"]
+            win = v > 0 if b["side"] == "home" else v < 0
+            res = "push" if v == 0 else "win" if win else "loss"
+            b.update(result=res, profit=round(b["units"] * (dec(b["price"]) - 1), 4) if res == "win" else (-b["units"] if res == "loss" else 0.0),
+                     final=f"{g['away']['abbr']} {as_:g} - {g['home']['abbr']} {hs:g}", graded_at=stamp)
+    clv_today = intraday(bets, now)
+    # watchlist: every player behind a bet still in play, his status now, and the CLV if he's ruled out
+    watch = []
+    for b in sorted(bets.values(), key=lambda b: b["start"]):
+        if b["result"] != "pending":
+            continue
+        g = games.get(b["gid"]) or {}
+        opp = "away" if b["side"] == "home" else "home"
+        for p in b["players"]:
+            nm, st0, v, po = p[:4]
+            aid = p[4] if len(p) > 4 else None
+            e = (g.get("inj") or {}).get(aid) or {}
+            now_st = e["hist"][-1][1] if e.get("hist") else st0
+            played = (g.get("played") or {}).get(aid)
+            vig = b.get("vig", 0.024)
+            watch.append(dict(key=b["key"], gid=b["gid"], start=b["start"], away=b["away"], home=b["home"], away_logo=b["away_logo"],
+                              home_logo=b["home_logo"], bet_side=b["side"], line=b["line"], price=b["price"], player=nm, team=b[opp],
+                              status_lock=st0, status=now_st, hist=e.get("hist") or [], value=v, p=po,
+                              clv_out=round(v * SLOPE - vig, 4), clv_plays=round(-vig, 4), exp=b.get("exp"), live_clv=b.get("live_clv"),
+                              outcome="out" if "out" in now_st.lower() or played == 0 else ("playing" if played else ("cleared" if now_st == "off report" else "waiting"))))
     for gid, g in games.items():
         if g.get("state") != "final" or g.get("learned") or "played" not in g:
             continue
@@ -443,7 +470,7 @@ def run():
               for k, v in STATUS_PRIOR.items()}
     top = sorted(((aid, *v) for aid, v in vals.items()), key=lambda x: -x[1])[:40]
     os.makedirs(DOCS, exist_ok=True)
-    json.dump(dict(updated=stamp, bets=sorted(bets.values(), key=lambda b: b["start"]), games=view,
+    json.dump(dict(updated=stamp, bets=sorted(bets.values(), key=lambda b: (b["date"], b["start"], b["key"])), clv_today=clv_today, watch=watch, games=view,
                    model=dict(K=round(K, 3), K_prior=K_PRIOR, moves=len(learn.get("moves") or []), K_need=K_W, status=status,
                               prior_w=PRIOR_W, rules=dict(slope=SLOPE, normal=NORMAL, min_exp=MIN_EXP, min_value=MIN_VALUE, repl=REPL),
                               players=[dict(name=t[4], team=t[5], value=t[1], mins=t[2], gs36=t[3]) for t in top],
@@ -452,11 +479,44 @@ def run():
     print(stamp, "games", len(view), "bets", len(bets), "players", len(vals), "K", round(K, 3))
 
 
+def clv_of(b, c):
+    """Our side's no-vig win chance at line c (moved 3.3% per point from the locked number) minus what our price paid."""
+    if not c or c[0] is None or not c[1] or not c[2]:
+        return None
+    q = prob(c[1]) / (prob(c[1]) + prob(c[2]))
+    q = q if b["side"] == "home" else 1 - q
+    pts = (b["line"] - c[0]) if b["side"] == "home" else (c[0] - b["line"])   # points of line we hold over the current number
+    return round(q + pts * SLOPE - prob(b["price"]), 4)
+
+
+def clv_ev(c, price):
+    q = prob(price) + c
+    return q * (dec(price) - 1) - (1 - q)
+
+
+def intraday(bets, now):
+    """Today's average CLV across today's bets, one point per run (the Plays tab's Today's CLV chart)."""
+    day = now.strftime("%Y-%m-%d")
+    path = os.path.join("intraday", f"{day}.json")
+    hist = load(path, [])
+    vals = [((b["clv"] if b["close_final"] else b["live_clv"]), b) for b in bets.values() if b["date"] == day]
+    vals = [(c, b) for c, b in vals if c is not None]
+    if vals:
+        pt = dict(t=now.isoformat(timespec="minutes"), avg=round(sum(c for c, _ in vals) / len(vals), 4), n=len(vals),
+                  final=sum(1 for _, b in vals if b["close_final"]), xp=round(sum(clv_ev(c, b["price"]) * b["units"] for c, b in vals), 3))
+        if not hist or hist[-1]["t"] != pt["t"]:
+            hist.append(pt)
+            os.makedirs(os.path.join(DATA, "intraday"), exist_ok=True)
+            save(path, hist)
+    return {"date": day, "points": hist}
+
+
 def notify(b):
     if not TOPIC:
         return
     who = ", ".join(f"{p[0]} {p[1][:1]} ({p[2]:.1f} pts, {p[3] * 100:.0f}% out)" for p in b["players"][:3])
-    body = f"{b['team']} {b['line']:+g} ({b['price']:+g}) · {b['units']:g}u\n{who}"
+    team, ln = (b["home"], b["line"]) if b["side"] == "home" else (b["away"], -b["line"])
+    body = f"{team} {ln:+g} ({b['price']:+g}) · {b['units']:g}u\n{who}"
     req = urllib.request.Request(f"https://ntfy.sh/{TOPIC}", data=body.encode(), method="POST",
                                  headers={"Title": "NBA - Injury play", "Tags": "ambulance", "Click": PAGE})
     try:
