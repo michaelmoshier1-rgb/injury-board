@@ -43,7 +43,7 @@ td{padding:7px 4px;border-bottom:1px solid var(--line)}td.r,th.r{text-align:righ
 <nav id="nav"></nav>
 <main id="main"></main>
 <script>
-const TABS=["Plays","Bet Log","Results","Injuries","Model"];let D=null,tab=localStorage.getItem("ib_tab")||"Plays";
+const TABS=["Plays","Bet Log","Results","Model"];let D=null,tab=(()=>{try{const t=localStorage.getItem("ib_tab");return ["Plays","Bet Log","Results","Model"].includes(t)?t:"Plays"}catch(e){return "Plays"}})();
 const $=s=>document.querySelector(s),f1=x=>x==null?"–":(+x).toFixed(1),pct=(x,d=1)=>x==null?"–":(x*100>0?"+":"")+(x*100).toFixed(d)+"%";
 const sg=x=>x==null?"–":(x>0?"+":"")+(+x).toString(),am=x=>x==null?"":(x>0?"+":"")+x;
 const tm=s=>new Date(s).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"});
@@ -52,15 +52,13 @@ const stc=s=>/out|doubt/i.test(s)?"o":(/prob|off report|active/i.test(s)?"p":"")
 function nav(){$("#nav").innerHTML=TABS.map(t=>`<button class="${t==tab?"on":""}" data-t="${t}">${t}</button>`).join("");
   document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;try{localStorage.setItem("ib_tab",tab)}catch(e){};nav();draw()})}
 function players(list){return list.map(p=>`<div class="pl"><span>${p.name}<span class="st ${stc(p.status)}">${p.status}</span></span><span>${f1(p.value)} pts · ${(p.p*100).toFixed(0)}% out</span></div>`).join("")}
-function plays(){
-  const g=D.games;if(!g.length)return`<div class="empty">No NBA games in the next 36 hours with lines yet.</div>`;
-  const lk=g.filter(x=>x.why=="locked"),q=g.filter(x=>x.why!="locked"&&x.play&&x.exp>=D.model.rules.min_exp),rest=g.filter(x=>!lk.includes(x)&&!q.includes(x));
-  const card=x=>{const lock=x.why=="locked",p=x.play,L=[...x.listed.home.map(y=>({...y,side:x.home.abbr})),...x.listed.away.map(y=>({...y,side:x.away.abbr}))];
-    return`<div class="card ${lock?"lock":""}"><div class="gh"><b>${logo(x.away.logo)}${x.away.abbr} <span style="color:var(--muted)">@</span> ${logo(x.home.logo)}${x.home.abbr}</b><span>${tm(x.start)}${x.tv?" · "+x.tv:""}</span></div>
-    ${p?`<div class="pick"><span>${lock?"🔒 ":""}${p.team} ${sg(p.line)} <span style="color:var(--muted);font-weight:500">(${am(p.price)})</span></span><span class="ev ${x.exp<0?"neg":""}">${pct(x.exp)} exp CLV</span></div>`:""}
-    <div class="why">Open ${x.home.abbr} ${sg(x.open[0])} · now ${sg(x.cur[0])} · our healthy line ${x.healthy==null?"–":sg(x.healthy)}${x.why?" · "+x.why:""}</div>
-    ${L.length?`<div style="margin-top:8px">${L.map(y=>`<div class="pl"><span><b style="color:var(--muted);font-size:11px">${y.side}</b> ${y.name}<span class="st ${stc(y.status)}">${y.status}</span></span><span>${f1(y.value)} pts · ${(y.p*100).toFixed(0)}% out</span></div>`).join("")}</div>`:""}</div>`};
-  return(lk.length?`<div class="sec">Locked</div>`+lk.map(card).join(""):"")+(q.length?`<div class="sec">Qualifying</div>`+q.map(card).join(""):"")+`<div class="sec">Watching</div>`+(rest.map(card).join("")||`<div class="empty">Nothing else.</div>`)}
+function betCard(b){const g=D.games.find(x=>x.id==b.gid),now=g?(b.side=="home"?g.cur[0]:-g.cur[0]):null,mv=now==null?null:b.line-now;
+  return`<div class="card lock"><div class="gh"><b>${logo(b.away_logo)}${b.game.split(" @ ")[0]} <span style="color:var(--muted)">@</span> ${logo(b.home_logo)}${b.game.split(" @ ")[1]}</b><span>${tm(b.start)}</span></div>
+  <div class="pick"><span>🔒 ${b.team} ${sg(b.line)} <span style="color:var(--muted);font-weight:500">(${am(b.price)}) · ${b.units}u</span></span><span class="ev">${pct(b.exp)} exp CLV</span></div>
+  <div class="why">Locked ${tm(b.locked_at)}${now==null?"":` · now ${sg(now)}${mv?` <span class="${mv>0?"pos":"neg"}">(${mv>0?"+":""}${mv} pts ${mv>0?"in our favor":"against"})</span>`:" (unchanged)"}`}</div>
+  <div style="margin-top:8px">${b.players.map(p=>`<div class="pl"><span>${p[0]}<span class="st ${stc(p[1])}">${p[1]}</span></span><span>${f1(p[2])} pts · ${(p[3]*100).toFixed(0)}% out</span></div>`).join("")}</div></div>`}
+function plays(){const b=D.bets.filter(x=>x.result=="pending").sort((a,c)=>a.start<c.start?-1:1);
+  return`<div class="sec">Locked plays</div>`+(b.map(betCard).join("")||`<div class="empty">No plays locked right now. Openers are checked every 15 minutes from 8am to midnight ET; the Model tab shows why each of today's games did or didn't qualify.</div>`)}
 function log(){const b=[...D.bets].reverse();if(!b.length)return`<div class="empty">No bets locked yet.</div>`;
   return`<div class="tw"><table><tr><th>Date</th><th>Bet</th><th>Out?</th><th class="r">Exp</th><th class="r">CLV</th><th class="r">Result</th></tr>${b.map(x=>`<tr><td>${x.date.slice(5)}</td><td><b>${x.team} ${sg(x.line)}</b> <span style="color:var(--muted)">(${am(x.price)}) ${x.game}</span></td>
   <td style="color:var(--muted);font-size:12px">${x.players.map(p=>p[0]+" "+p[1]).join(", ")}</td><td class="r">${pct(x.exp)}</td><td class="r ${x.clv==null?"":x.clv>=0?"pos":"neg"}">${pct(x.clv,2)}</td>
@@ -71,17 +69,20 @@ function results(){const b=D.bets,g=b.filter(x=>x.result!="pending"),c=b.filter(
   return`<div class="row"><div class="kpi"><div class="l">Record</div><div class="v">${w}-${l}${pu?"-"+pu:""}</div></div><div class="kpi"><div class="l">Units</div><div class="v ${u>=0?"pos":"neg"}">${sg(+u.toFixed(2))}u</div></div>
   <div class="kpi"><div class="l">ROI</div><div class="v">${risk?pct(u/risk):"–"}</div></div><div class="kpi"><div class="l">Avg CLV</div><div class="v ${clv==null?"":clv>=0?"pos":"neg"}">${pct(clv,2)}</div></div><div class="kpi"><div class="l">Beat close</div><div class="v">${beat==null?"–":(beat*100).toFixed(0)+"%"}</div></div></div>
   <p class="note" style="margin-top:12px">CLV is the bet's win chance at the last line before tip (no-vig, adjusted 3.3% per point of line move) minus the chance its price implied. It's the number to judge this model on: it pays off when the listed player sits and the line moves our way.</p>`}
-function injuries(){const g=D.games.filter(x=>x.listed.home.length||x.listed.away.length);if(!g.length)return`<div class="empty">No listed players worth 1+ pts in the next 36 hours.</div>`;
-  return g.map(x=>`<div class="card"><div class="gh"><b>${logo(x.away.logo)}${x.away.abbr} @ ${logo(x.home.logo)}${x.home.abbr}</b><span>${tm(x.start)}</span></div>
-  ${x.listed.away.length?`<div class="sec" style="margin:4px 0">${x.away.abbr}</div>`+players(x.listed.away):""}${x.listed.home.length?`<div class="sec" style="margin:8px 0 4px">${x.home.abbr}</div>`+players(x.listed.home):""}</div>`).join("")}
+function today(){const g=D.games;if(!g.length)return`<div class="empty">No NBA games with lines in the next 36 hours.</div>`;
+  return g.map(x=>{const L=[...x.listed.away.map(y=>({...y,side:x.away.abbr})),...x.listed.home.map(y=>({...y,side:x.home.abbr}))],ok=x.why=="locked";
+  return`<div class="card ${ok?"lock":""}"><div class="gh"><b>${logo(x.away.logo)}${x.away.abbr} <span style="color:var(--muted)">@</span> ${logo(x.home.logo)}${x.home.abbr}</b><span>${tm(x.start)}</span></div>
+  <div class="why" style="margin-top:0">Open ${x.home.abbr} ${sg(x.open[0])} · now ${sg(x.cur[0])} · healthy ${x.healthy==null?"–":sg(x.healthy)}${x.exp!=null?` · exp CLV <span class="${x.exp>=D.model.rules.min_exp?"pos":""}">${pct(x.exp)}</span>`:""}</div>
+  <div class="why"><span class="${ok?"gold":""}">${ok?"🔒 locked":x.why}</span></div>
+  ${L.length?`<div style="margin-top:6px">${L.map(y=>`<div class="pl"><span><b style="color:var(--muted);font-size:11px">${y.side}</b> ${y.name}<span class="st ${stc(y.status)}">${y.status}</span></span><span>${f1(y.value)} pts · ${(y.p*100).toFixed(0)}% out</span></div>`).join("")}</div>`:""}</div>`}).join("")}
 function model(){const m=D.model,st=Object.entries(m.status);
-  return`<div class="sec">Chance a listed player sits</div><div class="tw"><table><tr><th>Status</th><th class="r">Start</th><th class="r">Recorded</th><th class="r">Sat</th><th class="r">Using</th></tr>${st.map(([k,v])=>`<tr><td style="text-transform:capitalize">${k}</td><td class="r">${(v.prior*100).toFixed(0)}%</td><td class="r">${v.n}</td><td class="r">${v.n?(v.out/v.n*100).toFixed(0)+"%":"–"}</td><td class="r gold">${(v.now*100).toFixed(0)}%</td></tr>`).join("")}</table></div>
+  return`<div class="sec">Today's games</div>${today()}<div class="sec">Chance a listed player sits</div><div class="tw"><table><tr><th>Status</th><th class="r">Start</th><th class="r">Recorded</th><th class="r">Sat</th><th class="r">Using</th></tr>${st.map(([k,v])=>`<tr><td style="text-transform:capitalize">${k}</td><td class="r">${(v.prior*100).toFixed(0)}%</td><td class="r">${v.n}</td><td class="r">${v.n?(v.out/v.n*100).toFixed(0)+"%":"–"}</td><td class="r gold">${(v.now*100).toFixed(0)}%</td></tr>`).join("")}</table></div>
   <p class="note">Each status starts from a typical rate, counted as ${m.prior_w} players, and moves toward what actually happens as players are recorded.</p>
   <div class="sec">Points per player value (K)</div><div class="card"><div class="pick"><span>K = <span class="gold">${m.K}</span></span><span style="color:var(--muted);font-size:13px;font-weight:500">start ${m.K_prior} · ${m.moves}/${m.K_need} line moves</span></div><div class="bar"><i style="width:${Math.min(100,m.moves/m.K_need*100)}%"></i></div>
   <p class="why">A player's spread value = K × (minutes ÷ 48) × (Game Score per 36 − ${m.rules.repl}), over his last 10 games. K is re-fit from how far lines move when a listed player is ruled out after the open, once ${m.K_need} moves are recorded.</p></div>
   <div class="sec">Rules</div><div class="card" style="font-size:13px;line-height:1.7">Opener still on the board (8am–midnight ET) · opener within <b>${m.rules.normal}</b> pts of our healthy line · listed players worth ${m.rules.min_value}+ pts · expected CLV = ${(m.rules.slope*100).toFixed(1)}% × Σ P(out) × value − vig ≥ <b>${pct(m.rules.min_exp,0)}</b> · bet against the team with the listed player(s).<br><span style="color:var(--muted)">${m.boxed} box scores read · ${m.rated} teams rated from this season's closing lines.</span></div>
   <div class="sec">Most valuable players</div><div class="tw"><table><tr><th>Player</th><th class="r">Min</th><th class="r">GmSc/36</th><th class="r">Value</th></tr>${m.players.map(p=>`<tr><td>${p.name}</td><td class="r">${f1(p.mins)}</td><td class="r">${f1(p.gs36)}</td><td class="r gold">${f1(p.value)}</td></tr>`).join("")}</table></div>`}
-function draw(){if(!D)return;$("#main").innerHTML={"Plays":plays,"Bet Log":log,"Results":results,"Injuries":injuries,"Model":model}[tab]()}
+function draw(){if(!D)return;$("#main").innerHTML={"Plays":plays,"Bet Log":log,"Results":results,"Model":model}[tab]()}
 async function load(){try{D=await (await fetch("data.json?"+Date.now())).json();const lk=D.bets.filter(b=>b.date==D.updated.slice(0,10)).length;
   $("#meta").innerHTML=`<b>NBA</b> · ${lk} locked today<br>Updated ${new Date(D.updated).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}`;draw()}catch(e){$("#meta").textContent="No data yet: run the workflow"}}
 nav();load();setInterval(load,120000);
