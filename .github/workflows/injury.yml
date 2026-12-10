@@ -1,0 +1,42 @@
+name: injury
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: injury
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: michaelmoshier1-rgb/cukey
+          path: cukey
+          sparse-checkout: data/games/nba
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - run: python injury.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          CUKEY_DIR: cukey
+      - name: Save
+        run: |
+          git config user.name "injury-bot"
+          git config user.email "injury-bot@users.noreply.github.com"
+          git add data docs
+          git diff --cached --quiet && exit 0
+          git commit -m "update $(date -u +%FT%TZ)"
+          for i in 1 2 3; do git pull --rebase -X ours && git push && exit 0; sleep 5; done
+          exit 1
