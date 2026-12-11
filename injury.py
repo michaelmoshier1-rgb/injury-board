@@ -84,6 +84,9 @@ PROPS_URL = "https://raw.githubusercontent.com/michaelmoshier1-rgb/prop-board/ma
 PROPS_FRESH_H = 14       # ignore a Prop Board scan older than this
 NFL_GAME_H = 4           # an NFL game is over this many hours after kickoff (for the look-ahead rule)
 UNIT = 1.0
+SIG_MIN_PTS = 1.0        # Signal model: a drift of at least this many points ...
+SIG_FRAC = 0.35          # ... or this share of the player's value, whichever is bigger
+SIG_IN_MIN_VALUE = 2.0   # "plays" calls only for players worth this much
 
 
 def now_et():
@@ -546,6 +549,7 @@ def run():
     now = now_et()
     stamp = now.isoformat(timespec="minutes")
     games, players, bets, learn = migrate(load("games.json", {}), load("players.json", {}), load("bets.json", {}), load("learn.json", {}))
+    signals = load("signals.json", {})
     view, models = [], {}
     try:
         props = load_props(now)
@@ -554,12 +558,19 @@ def run():
         props = {}
     for sp, S in SPORTS.items():
         try:
-            v, md = run_sport(sp, S, now, stamp, games, players, bets, learn, props if sp == "nba" else None)
+            v, md = run_sport(sp, S, now, stamp, games, players, bets, learn, props if sp == "nba" else None, signals)
             view += v
             models[sp] = md
         except Exception as ex:
             print(sp, "failed", repr(ex))
     grade(games, bets, now, stamp)
+    grade(games, signals, now, stamp)
+    for sg in signals.values():
+        g = games.get(f"{sg['sport']}:{sg['gid']}") or {}
+        if sg.get("played") is None and "played" in g:
+            mins = g["played"].get(sg["pid"])
+            sg["played"] = bool(mins and mins > 0)
+            sg["right"] = (sg["call"] == "out") != sg["played"]
     learn_from(games, players, bets, learn, stamp)
     clv_today = intraday(bets, now)
     watch = watchlist(games, bets)
@@ -574,21 +585,33 @@ def run():
         if ev["p"] is not None:
             h[now.strftime("%Y-%m-%d")] = ev["p"]           # one point a day: the day's latest
         history += [dict(sport=sp, mkt=SPORTS[sp]["mkt"], date=d, p=p) for d, p in sorted(h.items())]
+    sev = confidence({k: dict(v, sport="signal") for k, v in signals.items()}, "signal")
+    sh = hist.setdefault("signal", {})
+    if sev["p"] is not None:
+        sh[now.strftime("%Y-%m-%d")] = sev["p"]
+    history += [dict(sport="signal", mkt="spread", date=d, p=p) for d, p in sorted(sh.items())]
+    done = [v for v in signals.values() if v.get("right") is not None]
+    models["signal"] = dict(label="Signal Model", mkt="spread", tracking=True, eval=sev,
+                            calls=dict(n=len(done), right=sum(1 for v in done if v["right"]),
+                                       out=sum(1 for v in done if v["call"] == "out"), out_right=sum(1 for v in done if v["call"] == "out" and v["right"])),
+                            rules=dict(pts=SIG_MIN_PTS, frac=SIG_FRAC, in_min=SIG_IN_MIN_VALUE))
     cut = (now - timedelta(days=45)).isoformat()
     games = {k: g for k, g in games.items() if g.get("start", "") >= cut}
     save("games.json", games)
     save("players.json", players)
     save("bets.json", bets)
+    save("signals.json", signals)
     save("learn.json", learn)
     os.makedirs(DOCS, exist_ok=True)
     json.dump(dict(updated=stamp, bets=sorted(bets.values(), key=lambda b: (b["date"], b["start"], b["key"])), clv_today=clv_today, watch=watch, history=history,
+                   signals=sorted(signals.values(), key=lambda b: (b["date"], b["at"]), reverse=True)[:150],
                    games=sorted(view, key=lambda r: r["start"]), models=models,
                    rules=dict(normal=NORMAL, min_exp=MIN_EXP, min_value=MIN_VALUE, prior_w=PRIOR_W, K_need=K_W, props_games=len(props))),
               open(os.path.join(DOCS, "data.json"), "w"), separators=(",", ":"))
     print(stamp, "games", len(view), "bets", len(bets))
 
 
-def run_sport(sp, S, now, stamp, games, players, bets, learn, props=None):
+def run_sport(sp, S, now, stamp, games, players, bets, learn, props=None, signals=None):
     ml = S["mkt"] == "ml"
     props = props or {}
     cdir = os.path.join(CUKEY, "data", "games", sp)
@@ -728,6 +751,8 @@ def run_sport(sp, S, now, stamp, games, players, bets, learn, props=None):
             else:
                 healthy -= out_adj
         net = sum(x["p"] * x["value"] for x in sides["home"]) - sum(x["p"] * x["value"] for x in sides["away"])
+        if not ml and signals is not None and 8 <= now.hour:
+            signal_scan(sp, S, g, sides, signals, stamp, sched)
         row = dict(id=g["id"], sport=sp, start=g["start"], home=g["home"], away=g["away"], tv=g.get("tv"), open=opn, cur=cur,
                    healthy=(round(healthy, 3) if ml else round(-healthy, 1)) if healthy is not None else None, mkt=S["mkt"], listed=sides, ev=round(net, 2), why="", play=None, exp=None)
         locked = next((k for k in (f"{sp}:{g['id']}|home", f"{sp}:{g['id']}|away") if k in bets), None)
@@ -844,6 +869,43 @@ def learn_from(games, players, bets, learn, stamp):
                     mv = (strength(sp, before[-1]) - strength(sp, g["snaps"][-1])) * (1 if e["side"] == "home" else -1)
                     learn["moves"][sp].append([round(v["value"] / K, 4), round(mv, 4)])
         g["learned"] = stamp
+
+
+def signal_scan(sp, S, g, sides, signals, stamp, sched):
+    """Signal model (tracking only, never bets): for each listed player still undecided, watch how far his team's line
+    has moved since he was listed. A move against his team of max(1 pt, 35% of his value), or his props getting pulled,
+    is a call that he sits: paper-bet against his team. The same move toward his team (players worth 2+ pts) is a call
+    that he plays: paper-bet his team. One call per player per game, logged at the current line and price."""
+    floor = fresh_from(g, sched) if S["lookahead"] else None
+    cur = g["snaps"][-1][1:]
+    for side in ("home", "away"):
+        for x in sides[side]:
+            key = f"{sp}:{g['id']}|{x['id']}"
+            e = g["inj"].get(x["id"]) or {}
+            pr = e.setdefault("props_seen", [])
+            if x.get("props") and (not pr or pr[-1] != x["props"]):
+                pr.append(x["props"])
+            if key in signals or not x.get("since"):
+                continue
+            ref, _ = line_when(g, x["since"], floor)
+            if ref is None:
+                continue
+            drift = (strength(sp, g["snaps"][-1]) - strength(sp, [None] + list(ref))) * (1 if side == "home" else -1)   # + = his team stronger
+            need = max(SIG_MIN_PTS, SIG_FRAC * x["value"])
+            pulled = x.get("props") == "pulled" and "posted" in pr
+            if drift <= -need or pulled:
+                call, bet_side = "out", ("away" if side == "home" else "home")
+            elif drift >= need and x["value"] >= SIG_IN_MIN_VALUE:
+                call, bet_side = "in", side
+            else:
+                continue
+            signals[key] = dict(key=key, sport=sp, gid=g["id"], mkt="spread", side=bet_side, line=cur[0],
+                                price=cur[1] if bet_side == "home" else cur[2], units=1.0, call=call, pid=x["id"], player=x["name"],
+                                team=g[side]["abbr"], status=x["status"], value=x["value"], drift=round(drift, 2), need=round(need, 2),
+                                why=("props pulled" if pulled and drift > -need else f"line moved {abs(drift):.1f} pts " + ("against" if call == "out" else "toward") + f" {g[side]['abbr']}"),
+                                ref=ref, since=x["since"], at=stamp, start=g["start"], date=g["start"][:10],
+                                game=f"{g['away']['abbr']} @ {g['home']['abbr']}", away=g["away"]["abbr"], home=g["home"]["abbr"],
+                                clv=None, live_clv=None, close_final=False, close=None, result="pending", profit=None, played=None, right=None)
 
 
 def confidence(bets, sp):
