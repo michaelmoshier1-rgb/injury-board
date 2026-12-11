@@ -563,6 +563,17 @@ def run():
     learn_from(games, players, bets, learn, stamp)
     clv_today = intraday(bets, now)
     watch = watchlist(games, bets)
+    hist = learn.setdefault("conf_hist", {})
+    history = []
+    for sp in SPORTS:
+        if sp not in models:
+            continue
+        ev = confidence(bets, sp)
+        models[sp]["eval"] = ev
+        h = hist.setdefault(sp, {})
+        if ev["p"] is not None:
+            h[now.strftime("%Y-%m-%d")] = ev["p"]           # one point a day: the day's latest
+        history += [dict(sport=sp, mkt=SPORTS[sp]["mkt"], date=d, p=p) for d, p in sorted(h.items())]
     cut = (now - timedelta(days=45)).isoformat()
     games = {k: g for k, g in games.items() if g.get("start", "") >= cut}
     save("games.json", games)
@@ -570,7 +581,7 @@ def run():
     save("bets.json", bets)
     save("learn.json", learn)
     os.makedirs(DOCS, exist_ok=True)
-    json.dump(dict(updated=stamp, bets=sorted(bets.values(), key=lambda b: (b["date"], b["start"], b["key"])), clv_today=clv_today, watch=watch,
+    json.dump(dict(updated=stamp, bets=sorted(bets.values(), key=lambda b: (b["date"], b["start"], b["key"])), clv_today=clv_today, watch=watch, history=history,
                    games=sorted(view, key=lambda r: r["start"]), models=models,
                    rules=dict(normal=NORMAL, min_exp=MIN_EXP, min_value=MIN_VALUE, prior_w=PRIOR_W, K_need=K_W, props_games=len(props))),
               open(os.path.join(DOCS, "data.json"), "w"), separators=(",", ":"))
@@ -833,6 +844,26 @@ def learn_from(games, players, bets, learn, stamp):
                     mv = (strength(sp, before[-1]) - strength(sp, g["snaps"][-1])) * (1 if e["side"] == "home" else -1)
                     learn["moves"][sp].append([round(v["value"] / K, 4), round(mv, 4)])
         g["learned"] = stamp
+
+
+def confidence(bets, sp):
+    """Model confidence: the chance the sport's true CLV is above zero, from its graded bets (final CLV at the close).
+    p = normal CDF of (shrunk mean / standard error). The mean is pulled toward zero as if there were 20 extra
+    break-even bets, and the per-bet spread is floored at 6%, so a few lucky bets can't look proven."""
+    c = [b["clv"] for b in bets.values() if b.get("sport") == sp and b.get("close_final") and b.get("clv") is not None]
+    daily = {}
+    for b in bets.values():
+        if b.get("sport") == sp:
+            daily[b["date"]] = daily.get(b["date"], 0) + 1
+    out = dict(clv_n=len(c), clv=round(sum(c) / len(c), 4) if c else None, p=None, se=None,
+               daily=[dict(d=d, n=n) for d, n in sorted(daily.items())])
+    if len(c) >= 2:
+        m = sum(c) / len(c)
+        sd = max(0.06, (sum((x - m) ** 2 for x in c) / (len(c) - 1)) ** 0.5)
+        k = 20                                            # starts as if it had 20 break-even bets: confidence has to be earned
+        mp, se = m * len(c) / (len(c) + k), sd / (len(c) + k) ** 0.5
+        out.update(p=round(0.5 * (1 + math.erf(mp / se / 2 ** 0.5)), 4), se=round(se, 4))
+    return out
 
 
 def watchlist(games, bets):
