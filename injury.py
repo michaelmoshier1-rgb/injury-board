@@ -20,9 +20,14 @@ Every 15 minutes (GitHub Actions):
      repo), with players listed Out who were still playing recently taken off.
   4. For every listed player: chance he sits, P(out). Starts from his status and is updated from what actually
      happened to every recorded player at that status.
-  5. LOCK (8am-midnight ET), only while the opener is still on the board (same number, price within 2% win
-     probability of where it opened), the opener looks normal (within 1.5 pts of our healthy line) and the expected
-     CLV of betting against the team with the listed player(s) is +1% or better:
+  5. LOCK (8am-midnight ET) while the line is still where it stood when the player was first listed (same number, our
+     price within 2% win probability of it). Not tied to the opener: a player tagged questionable after the line has
+     already moved for other reasons still counts, as long as the line hasn't reacted to him. The line at that moment
+     must look like it prices him as playing:
+       NBA  his props are posted on Prop Board's latest scan (the book expects him to play). If his teammates have
+            props and he doesn't, the book has pulled him: pass. No prop data: the healthy-line check below.
+       all  within 1.5 pts (NHL: 3% win chance) of our healthy line.
+     And the expected CLV of betting against his team is +1% or better:
          expected CLV = slope per point x sum(P(out) x value) - the vig on our side
   6. NFL look-ahead lines: books post next week's lines before this week's games are played. Those don't count.
      An NFL game's opener is the first line seen after BOTH teams' previous games are final; ESPN's "open" and any
@@ -74,7 +79,9 @@ K_W = 30                 # K prior is worth this many recorded line moves
 NORMAL = 1.5             # opener within this many points of our healthy line = "priced as if he plays"
 MIN_EXP = 0.01           # lock at +1% expected CLV
 MIN_VALUE = 1.0          # ignore players worth less than this
-PRICE_TOL = 0.02         # openers only: our side's price no more than this worse (win prob) than it opened
+PRICE_TOL = 0.02         # line unmoved: our side's price no more than this worse (win prob) than when the player was listed
+PROPS_URL = "https://raw.githubusercontent.com/michaelmoshier1-rgb/prop-board/main/data/lines/{d}.json"
+PROPS_FRESH_H = 14       # ignore a Prop Board scan older than this
 NFL_GAME_H = 4           # an NFL game is over this many hours after kickoff (for the look-ahead rule)
 UNIT = 1.0
 
@@ -423,6 +430,66 @@ def conference_reports(sp):
     return {}
 
 
+def _norm(n):
+    n = re.sub(r"[^a-z ]", "", (n or "").lower().replace("-", " "))
+    return " ".join(w for w in n.split() if w not in ("jr", "sr", "ii", "iii", "iv"))
+
+
+def load_props(now):
+    """Prop Board's latest NBA prop scan: {(home name, away name): {"home": {player names}, "away": {...}}}."""
+    out = {}
+    for d in (now.date(), now.date() + timedelta(days=1)):
+        try:
+            x = get(PROPS_URL.format(d=d.strftime("%Y-%m-%d")), tries=1)
+        except Exception:
+            continue
+        try:
+            age = (now - datetime.fromisoformat(x["fetched_at"]).astimezone(ET)).total_seconds() / 3600
+        except Exception:
+            age = 99
+        if age > PROPS_FRESH_H:
+            continue
+        for ev in x.get("events") or []:
+            sides = {"home": set(), "away": set()}
+            for p in ev.get("props") or []:
+                if p.get("team_side") in sides:
+                    sides[p["team_side"]].add(_norm(p.get("name")))
+            out[(_norm(ev.get("home_name")), _norm(ev.get("away_name")))] = sides
+    return out
+
+
+def props_status(props, g, name, side):
+    """'posted' (the book expects him to play), 'pulled' (teammates have props, he doesn't), or None (no prop data)."""
+    ev = props.get((_norm(g["home"].get("name")), _norm(g["away"].get("name"))))
+    if not ev:
+        return None
+    team = ev.get(side) or set()
+    if _norm(name) in team:
+        return "posted"
+    return "pulled" if len(team) >= 3 else None
+
+
+def listed_at(e, learn, sp):
+    """When the player's current listing began: the first status with a sit-chance since he was last off the report / confirmed."""
+    t = None
+    for stamp, st in e.get("hist") or []:
+        if p_out(learn, sp, st)[1]:
+            t = t or stamp
+        else:
+            t = None
+    return t
+
+
+def line_when(g, t, floor=None):
+    """The line in effect at time t (the first line we saw if t is earlier), never earlier than floor (NFL look-ahead)."""
+    snaps = [s for s in g["snaps"] if floor is None or datetime.fromisoformat(s[0]) >= floor]
+    if not snaps:
+        return None, None
+    before = [s for s in snaps if t and s[0] <= t]
+    s = before[-1] if before else snaps[0]
+    return s[1:], s[0]
+
+
 def clv_of(b, c):
     """Our side's no-vig win chance at line c (moved by the sport's slope per point from the locked number) minus what our price paid."""
     if not c or c[0] is None or not c[1] or not c[2]:
@@ -480,9 +547,14 @@ def run():
     stamp = now.isoformat(timespec="minutes")
     games, players, bets, learn = migrate(load("games.json", {}), load("players.json", {}), load("bets.json", {}), load("learn.json", {}))
     view, models = [], {}
+    try:
+        props = load_props(now)
+    except Exception as ex:
+        print("props failed", ex)
+        props = {}
     for sp, S in SPORTS.items():
         try:
-            v, md = run_sport(sp, S, now, stamp, games, players, bets, learn)
+            v, md = run_sport(sp, S, now, stamp, games, players, bets, learn, props if sp == "nba" else None)
             view += v
             models[sp] = md
         except Exception as ex:
@@ -500,13 +572,14 @@ def run():
     os.makedirs(DOCS, exist_ok=True)
     json.dump(dict(updated=stamp, bets=sorted(bets.values(), key=lambda b: (b["date"], b["start"], b["key"])), clv_today=clv_today, watch=watch,
                    games=sorted(view, key=lambda r: r["start"]), models=models,
-                   rules=dict(normal=NORMAL, min_exp=MIN_EXP, min_value=MIN_VALUE, prior_w=PRIOR_W, K_need=K_W)),
+                   rules=dict(normal=NORMAL, min_exp=MIN_EXP, min_value=MIN_VALUE, prior_w=PRIOR_W, K_need=K_W, props_games=len(props))),
               open(os.path.join(DOCS, "data.json"), "w"), separators=(",", ":"))
     print(stamp, "games", len(view), "bets", len(bets))
 
 
-def run_sport(sp, S, now, stamp, games, players, bets, learn):
+def run_sport(sp, S, now, stamp, games, players, bets, learn, props=None):
     ml = S["mkt"] == "ml"
+    props = props or {}
     cdir = os.path.join(CUKEY, "data", "games", sp)
     cukey = {}
     for f in sorted(os.listdir(cdir)) if os.path.isdir(cdir) else []:
@@ -635,8 +708,9 @@ def run_sport(sp, S, now, stamp, games, players, bets, learn):
                 continue
             if ml and e.get("b2b"):
                 po = min(0.9, po + S["b2b"])
+            ps = props_status(props, g, e["name"], e["side"]) if sp in ("nba", "wnba") else None
             sides[e["side"]].append(dict(id=aid, name=e["name"], pos=e.get("pos"), status=st, bucket=bucket, value=v["value"], p=round(po, 3),
-                                         b2b=bool(e.get("b2b"))))
+                                         b2b=bool(e.get("b2b")), since=listed_at(e, learn, sp), props=ps))
         if healthy is not None:
             if ml:
                 healthy = 1 / (1 + math.exp(-healthy))          # home win chance, everyone normal
@@ -660,27 +734,37 @@ def run_sport(sp, S, now, stamp, games, players, bets, learn):
             exp = S["slope"] * abs(net) - vig
             row.update(exp=round(exp, 4), play=dict(side="home" if bet_home else "away", team=(g["home"] if bet_home else g["away"])["abbr"],
                                                      line=cur[0] if bet_home else -cur[0], price=price))
+            listed = sides["away" if bet_home else "home"]
+            key_p = max(listed, key=lambda x: x["p"] * x["value"])
+            floor = fresh_from(g, sched) if S["lookahead"] else None
+            ref, ref_t = line_when(g, key_p["since"], floor) if not la else (None, None)
+            row.update(ref=ref, ref_at=ref_t, key=key_p["name"], props=key_p["props"])
+            gap = None
+            if ref is not None and healthy is not None:
+                gap = (abs(prob(ref[1]) / (prob(ref[1]) + prob(ref[2])) - healthy) if ml else abs(-ref[0] - healthy))
+            unit = (lambda x: f"{x * 100:.1f}% win chance") if ml else (lambda x: f"{x:.1f} pts")
             if la:
                 row["why"] = la
-            elif opn is None:
-                row["why"] = "no opener yet"
-            elif healthy is None:
+            elif ref is None:
+                row["why"] = "no line yet"
+            elif key_p["props"] == "pulled":
+                row["why"] = f"{key_p['name']}'s props are off the board: the book is already pricing him out"
+            elif key_p["props"] != "posted" and healthy is None:
                 row["why"] = "no healthy line yet"
-            elif ml and abs(prob(opn[1]) / (prob(opn[1]) + prob(opn[2])) - healthy) > S["normal"]:
-                row["why"] = (f"opener {abs(prob(opn[1]) / (prob(opn[1]) + prob(opn[2])) - healthy) * 100:.1f}% win chance from our healthy line: "
-                              "the book is already pricing a backup")
-            elif not ml and abs(-opn[0] - healthy) > S["normal"]:
-                row["why"] = f"opener {abs(-opn[0] - healthy):.1f} pts from our healthy line: the book is already pricing the injury"
+            elif key_p["props"] != "posted" and gap > S["normal"]:
+                row["why"] = (f"line when listed {unit(gap)} from our healthy line: the book is already pricing "
+                              + ("a backup" if ml else "the injury"))
+            elif key_p["props"] == "posted" and gap is not None and gap > 2 * S["normal"]:
+                row["why"] = f"props posted, but the line is {unit(gap)} from our healthy line: something else is priced in"
             elif exp < MIN_EXP:
                 row["why"] = f"expected CLV {exp * 100:+.1f}%: under +1%"
-            elif not (cur[0] == opn[0] and prob(price) - prob(opn[1] if bet_home else opn[2]) <= PRICE_TOL):
-                row["why"] = "line has moved off the opener"
+            elif not (cur[0] == ref[0] and prob(price) - prob(ref[1] if bet_home else ref[2]) <= PRICE_TOL):
+                row["why"] = f"line has moved since {key_p['name']} was listed"
             elif now.hour < 8:
                 row["why"] = "qualifies: locks at 8am"
             else:
                 key = f"{sp}:{g['id']}|{'home' if bet_home else 'away'}"
-                listed = sides["away" if bet_home else "home"]
-                bets[key] = dict(key=key, sport=sp, gid=g["id"], mkt=S["mkt"], side="home" if bet_home else "away", line=cur[0], price=price,
+                bets[key] = dict(ref=ref, ref_at=ref_t, props=key_p["props"], key=key, sport=sp, gid=g["id"], mkt=S["mkt"], side="home" if bet_home else "away", line=cur[0], price=price,
                                  cur=cur, edge=round(exp, 4), min_clv=MIN_EXP, exp=round(exp, 4), healthy=row["healthy"], vig=round(vig, 4),
                                  start=g["start"], date=g["start"][:10], game=f"{g['away']['abbr']} @ {g['home']['abbr']}",
                                  away=g["away"]["abbr"], home=g["home"]["abbr"], away_logo=g["away"]["logo"], home_logo=g["home"]["logo"],
