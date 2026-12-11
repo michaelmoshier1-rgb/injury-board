@@ -1315,50 +1315,25 @@ function renderTeams(m) {
 
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.t; keep('ib_tab', TAB); render(); window.scrollTo(0, 0); });
 
-// ---- Model tab: the injury model, one panel per sport ----
+// ---- Model tab: one row per sport, opening to its model-confidence chart ----
 let IJ_OPEN = new Set();
 function renderInjury(m) {
-  const RU = D.rules || {}, MS = D.models || {};
-  const f1 = x => x == null ? '—' : (+x).toFixed(1), pc = (x, d = 1) => x == null ? '—' : (x > 0 ? '+' : '') + (x * 100).toFixed(d) + '%';
-  const sc = s => /out|doubt/i.test(s) ? 'o' : /prob|off report/i.test(s) ? 'p' : '';
-  const panel = (sp, M) => {
-    const ML = M.mkt === 'ml', vv = v => ML ? (v * 100).toFixed(1) + '% win' : f1(v) + ' pts', outw = ML ? 'backup' : 'out';
-    const pl = (y, ab) => `<div class="ijp"><span><b style="color:var(--muted);font-size:11px">${ab}</b> ${y.name}${y.pos ? ` <span style="color:var(--muted);font-size:11px">${y.pos}</span>` : ''}<span class="ijs ${sc(y.status)}">${y.status}</span>${y.b2b ? '<span class="ijs">B2B</span>' : ''}</span><span>${vv(y.value)} · ${Math.round(y.p * 100)}% ${outw}</span></div>`;
-    const lineTxt = (x, l) => !l ? '—' : ML ? `${x.home.abbr} ${fmtOdds(l[1])} / ${x.away.abbr} ${fmtOdds(l[2])}` : `${x.home.abbr} ${fmtLine(l[0])}`;
-    const hTxt = x => x.healthy == null ? '—' : ML ? `${x.home.abbr} ${(x.healthy * 100).toFixed(1)}%` : fmtLine(x.healthy);
-    const G = (D.games || []).filter(x => x.sport === sp), st = Object.entries(M.status || {});
-    const c = combined().filter(b => b.sport === sp && b.clv != null), clv = c.length ? c.reduce((a, b) => a + b.clv, 0) / c.length : null;
-    const games = G.map(x => { const ok = x.why === 'locked';
-      return `<div class="ijg"><div class="top"><b>${logo(x.away.logo)}${x.away.abbr}<span class="at" style="color:var(--muted)">@</span>${logo(x.home.logo)}${x.home.abbr}</b><span style="color:var(--muted);font-size:12px">${sp === 'nfl' ? new Date(x.start).toLocaleDateString([], {weekday: 'short'}) + ' ' : ''}${tm(x.start)}</span></div>
-        <div class="sub">Open ${lineTxt(x, x.open)}${x.ref && x.key ? ` · when ${x.key.split(' ').slice(-1)[0]} listed ${ML ? lineTxt(x, x.ref) : fmtLine(x.ref[0])}` : ''} · now ${ML ? lineTxt(x, x.cur) : fmtLine(x.cur[0])} · healthy ${hTxt(x)}${x.props ? ` · props <span class="${x.props === 'posted' ? 'pos' : 'neg'}">${x.props}</span>` : ''}${x.exp != null ? ` · exp CLV <span class="${x.exp >= (RU.min_exp || .01) ? 'pos' : ''}">${pc(x.exp)}</span>` : ''}<br><span style="color:${ok ? 'var(--gold)' : 'var(--muted)'}">${ok ? '🔒 Locked' : x.why}</span></div>
-        ${x.listed.away.map(y => pl(y, x.away.abbr)).join('')}${x.listed.home.map(y => pl(y, x.home.abbr)).join('')}</div>`; }).join('');
-    const formula = ML
-      ? `A goalie's value = K × (his save % − his backup's save %) × 28 shots × 15% win chance per goal, save % from his last 15 starts (shrunk toward .900). The chance the backup starts comes from ESPN's status for the probable starter, plus ${Math.round((M.b2b || 0) * 100)}% on the second night of a back-to-back.`
-      : M.kind === 'basketball'
-      ? `A player's spread value = K × (minutes ÷ ${sp === 'nba' ? 48 : 40}) × (Game Score per 36 − 10) over his last 10 games.${sp === 'ncaab' ? ' Injury lists: ESPN\'s feed plus the power conferences\' availability reports once conference play starts.' : ''}`
-      : `Quarterbacks: K × (net yards per dropback − 3.0) × share of dropbacks, last 4 games. Skill players: K × 0.008 × scrimmage yards per game (a touchdown counts 20 yards). Linemen and defenders don't show in box-score yardage, so they aren't valued.`;
-    const vh = ML ? '<th>Save %</th><th>Starts</th>' : M.kind === 'basketball' ? '<th>Min</th><th>GmSc/36</th>' : '<th>Per game</th><th>Dropbacks</th>';
-    const vr = p => ML ? `<td>${(+p.a).toFixed(3).replace(/^0/, '')}</td><td>${p.b}</td>` : M.kind === 'basketball' ? `<td>${f1(p.a)}</td><td>${f1(p.b)}</td>` : `<td>${p.qb ? f1(p.a) + ' ny/db' : f1(p.a) + ' yds'}</td><td>${p.b == null ? '—' : f1(p.b)}</td>`;
-    const body = `
-      <div class="panel"><h3>${sp === 'nfl' ? 'This week\'s games' : 'Today\'s games'}</h3>${games || `<div class="empty">No ${M.label} games with lines in the window.</div>`}</div>
-      ${M.lookahead ? `<div class="panel"><h3>Look-ahead lines</h3><div class="ijn" style="margin-top:0">Books post next week's lines before this week's games are played. Those don't count here: a game's opener is the first line seen after <b>both</b> teams' previous games are final, and nothing locks before it. ESPN's own "open" is ignored for the NFL.</div></div>` : ''}
-      <div class="panel"><h3>${ML ? 'Chance the backup starts' : 'Chance a listed player sits'}</h3><table class="ijt"><tr><th class="l">Status</th><th>Start</th><th>Recorded</th><th>Sat</th><th>Using</th></tr>
-        ${st.map(([k, v]) => `<tr><td class="l" style="text-transform:capitalize">${k}</td><td>${Math.round(v.prior * 100)}%</td><td>${v.n}</td><td>${v.n ? Math.round(v.out / v.n * 100) + '%' : '—'}</td><td style="color:var(--gold)">${Math.round(v.now * 100)}%</td></tr>`).join('')}</table>
-        <div class="ijn">Each status starts from a typical rate, counted as ${RU.prior_w} players, and moves toward what actually happens as players are recorded.</div></div>
-      <div class="panel"><h3 style="display:flex;justify-content:space-between">${ML ? 'Goalie value scale' : 'Points per player value'} <span style="color:var(--gold)">K ${M.K}</span></h3>
-        <div class="ijk"><i style="width:${Math.min(100, (M.moves || 0) / (RU.K_need || 30) * 100)}%"></i></div>
-        <div class="ijn" style="margin-top:0">${M.moves || 0}/${RU.K_need} line moves recorded · started at ${M.K_prior}. ${formula} K is re-fit from how far lines move when a listed player is ruled out after the open.</div></div>
-      <div class="panel"><h3>Rules</h3><div class="ijn" style="margin-top:0;color:var(--text)">Line still where it was when the player was listed (8 AM–midnight ET)${sp === 'nba' ? ' · his props posted on Prop Board (pulled = pass)' : ''} · line within <b>${ML ? (M.normal * 100).toFixed(0) + '% win chance' : M.normal + ' pts'}</b> of our healthy line · ${ML ? 'goalie gap worth ' + (M.min_value * 100).toFixed(0) + '%+ win chance' : 'listed players worth ' + M.min_value + '+ pts'} · expected CLV = ${ML ? 'Σ P(backup) × win-chance swing' : (M.slope * 100).toFixed(1) + '% × Σ P(out) × value'} − vig ≥ <b>${pc(RU.min_exp, 0)}</b> · bet against the team with the listed ${ML ? 'goalie (moneyline)' : 'player(s)'}.</div>
-        <div class="ijn">${M.boxed} box scores read · ${M.rated} teams rated from this season's closing lines.</div></div>
-      <div class="panel"><h3>${ML ? 'Goalies' : 'Most valuable players'}</h3><table class="ijt"><tr><th class="l">${ML ? 'Goalie' : 'Player'}</th>${vh}${ML ? '' : '<th>Value</th>'}</tr>
-        ${(M.players || []).map(p => `<tr><td class="l">${p.name}</td>${vr(p)}${ML ? '' : `<td style="color:var(--gold)">${f1(p.value)}</td>`}</tr>`).join('')}</table></div>`;
-    return `<details class="slot mdl" data-id="${sp}" ${IJ_OPEN.has(sp) ? 'open' : ''}>
-      <summary><span class="t mnm">${M.label} ${ML ? 'Goalie Moneylines' : 'Injury Spreads'}</span><span class="mstk"><span class="mst active">Live</span>${(M.moves || 0) < (RU.K_need || 30) ? '<span class="mst early">Learning</span>' : ''}</span><span class="s"></span>
-        <span class="mcf" style="color:${clv == null ? 'var(--muted)' : clv >= 0 ? 'var(--green)' : 'var(--red)'}">${clv == null ? '—' : pc(clv, 2)}</span><span class="chev">›</span></summary>
-      <div class="body">${body}</div></details>`;
-  };
-  m.innerHTML = '<div style="height:8px"></div>' + (SPORT_KEYS.filter(sp => MS[sp]).map(sp => panel(sp, MS[sp])).join('') || '<div class="panel"><div class="empty">No model data yet.</div></div>');
-  m.querySelectorAll('details.mdl').forEach(d => d.addEventListener('toggle', () => { if (d.open) IJ_OPEN.add(d.dataset.id); else IJ_OPEN.delete(d.dataset.id); }));
+  const MS = D.models || {};
+  const rows = SPORT_KEYS.filter(sp => MS[sp]).map(sp => ({sp, mk: MS[sp].mkt || 'spread', md: MS[sp], E: MS[sp].eval || {}}));
+  m.innerHTML = '<div style="height:8px"></div>' + rows.map(r => {
+    const id = r.sp + '|' + r.mk, p = r.E.p, n = r.E.clv_n || 0;
+    return `<details class="slot mdl" data-id="${id}" ${IJ_OPEN.has(id) ? 'open' : ''}>
+      <summary><span class="t mnm">${r.md.label} ${r.mk === 'ml' ? 'Goalie Moneylines' : 'Injury Spreads'}</span>
+        <span class="mstk"><span class="mst active">Live</span>${n < 30 ? '<span class="mst early">Too early</span>' : ''}</span><span class="s"></span>
+        <span class="mcf" style="color:${confCol(p)}">${p == null ? '—' : Math.round(p * 100) + '%'}</span><span class="chev">›</span></summary>
+      <div class="body"><div class="mbx" id="mb-${r.sp}-${r.mk}"></div></div></details>`;
+  }).join('') + (rows.length ? '' : '<div class="panel"><div class="empty">No models yet.</div></div>');
+  const fill = d => { const [sp, mk] = d.dataset.id.split('|'); const r = rows.find(x => x.sp === sp && x.mk === mk);
+    document.getElementById(`mb-${sp}-${mk}`).innerHTML = confPanel(r); drawConf(r); };
+  m.querySelectorAll('details.mdl').forEach(d => {
+    if (d.open) fill(d);
+    d.addEventListener('toggle', () => { if (d.open) { IJ_OPEN.add(d.dataset.id); fill(d); } else IJ_OPEN.delete(d.dataset.id); });
+  });
 }
 // ---- Watchlist: the players behind each open bet, and what we get if they're ruled out ----
 function renderWatch(m) {
