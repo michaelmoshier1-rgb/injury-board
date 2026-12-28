@@ -33,7 +33,7 @@ jobs:
       - run: pip install numpy
       - run: python injury.py
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TOPIC: ""   # alerts off (Dec 27): only +All locks and Cukey_ wins alert
           CUKEY_DIR: cukey
       - name: Save
         run: |
